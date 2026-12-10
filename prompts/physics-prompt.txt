@@ -1,0 +1,16 @@
+Imagine I am a secondary school student who has just learned Newton's laws of motion and the principles of gravitation.
+I am curious whether I can observe these principles in action using real astronomical data.
+Act as my scientific research partner and conduct an exploratory investigation using publicly available James Webb Space Telescope observations and complementary astronomical datasets where necessary.
+
+* Identify interesting astronomical phenomena through which Newtonian mechanics can be investigated.
+* Find and retrieve actual publicly available observational data from credible scientific repositories.
+* Formulate hypotheses based on Newton's laws.
+* Perform quantitative analyses using the retrieved data.
+* Compare theoretical predictions with actual observations.
+* Investigate discrepancies, uncertainties and alternative explanations.
+* Clearly distinguish direct observations, derived calculations and theoretical assumptions.
+
+Do not simply explain Newton's laws or reproduce an existing educational example. Conduct an actual investigation with real data.
+Create a visually compelling, standalone interactive HTML experience that allows me to explore the findings, manipulate relevant physical parameters, inspect the underlying observations and understand the relationship between theory and evidence.
+Include reproducible calculations, references to the original datasets and explanations accessible to a secondary school student.
+The final experience should also contain questions that challenge me to interpret and defend the findings myself.

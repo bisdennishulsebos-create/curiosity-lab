@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Curiosity Lab · Experiment 001</title>
+<meta name="claude:search" content="A small experimental education site with two interactive investigations built from real data. Visitors pick a physics experiment that tests Newton's gravity with James Webb Space Telescope light curves, or a history experiment that travels through Asia from 1200 to 1300. Editorial paper-and-ink look, with live charts and a map drawn from the data.">
+<meta name="description" content="Two classroom lessons. Two starting questions. An entire world to investigate. Interactive investigations built from real data with an AI research partner.">
+<meta property="og:title" content="The Curiosity Lab · Where does your curiosity take you?">
+<meta property="og:description" content="Weigh a star with Newton and JWST data. Travel through a century that transformed Asia. Then build your own argument.">
+<style>/*CSS*/</style>
+<style>
+.mast{padding:84px 0 40px}
+.mast h1{font-size:clamp(2.6rem,8vw,5.6rem);max-width:12ch;margin:.25em 0 .2em}
+.mast .lede{max-width:34ch}
+.exps{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin:20px 0 10px}
+@media (max-width:860px){.exps{grid-template-columns:1fr}}
+.exp{border-radius:14px;overflow:hidden;border:1px solid var(--rule);background:var(--card);display:flex;flex-direction:column}
+.exp .vis{aspect-ratio:16/10;position:relative;display:block}
+.exp .vis svg{position:absolute;inset:0;width:100%;height:100%}
+.exp .vis .cap{position:absolute;left:14px;bottom:10px;font:600 .66rem var(--mono);letter-spacing:.08em;opacity:.8}
+.exp .body{padding:22px 24px 24px;flex:1;display:flex;flex-direction:column}
+.exp h2{margin:.25em 0 .3em;font-size:clamp(1.6rem,3vw,2.1rem)}
+.exp .q{font-family:var(--serif);font-size:1.12rem;color:var(--ink2);margin:0 0 12px;padding:0;border:none}
+.exp .q::before{content:none}
+.verbs{font:600 .78rem var(--mono);color:var(--ink3);letter-spacing:.04em;margin-bottom:16px}
+.exp .btns{margin-top:auto}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--ink)}
+.three>div{padding:22px 22px 10px 0}
+.three h3{margin:.2em 0;font-size:1.4rem}
+.three .n{font:700 .8rem var(--mono);color:var(--accent)}
+@media (max-width:760px){.three{grid-template-columns:1fr}}
+.manifesto{font-family:var(--serif);font-size:clamp(1.4rem,3vw,2.1rem);line-height:1.3;max-width:26ch;margin:0}
+details.pr summary{font-weight:600}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap">
+    <div class="kicker">The Curiosity Lab · Experiment 001</div>
+    <h1>Where does your curiosity take you?</h1>
+    <p class="lede">Two classroom lessons. Two starting questions. An entire world to investigate.</p>
+  </div>
+</header>
+
+<section style="padding-top:10px">
+  <div class="wrap">
+    <div class="exps">
+      <article class="exp">
+        <a class="vis" href="physics/index.html" style="background:#0d1321;color:#f7d488" aria-label="Open the physics investigation">
+          <svg id="visP" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+          <span class="cap">REAL DATA · JWST NIRISS · WASP-39 b · 2022</span>
+        </a>
+        <div class="body">
+          <div class="kicker">01 / Physics</div>
+          <h2>Beyond Newton's classroom</h2>
+          <p class="q">Can a law from your physics lesson weigh a star 700 light-years away?</p>
+          <p>Real James Webb Space Telescope light curves, Newton's law of gravitation, and 39 more stars that test it, plus a surprising lesson about agreement that's too good.</p>
+          <div class="verbs">Explore observations · Test hypotheses · Manipulate variables</div>
+          <div class="btns">
+            <a class="btn solid" href="physics/index.html">Explore</a>
+            <a class="btn" href="physics/curiosity-lab-physics.html" download>Download</a>
+            <button data-copy="pPhys">Recreate: copy prompt</button>
+          </div>
+        </div>
+      </article>
+      <article class="exp">
+        <a class="vis" href="history/index.html" style="background:#d3dad3;color:#3b342a" aria-label="Open the history investigation">
+          <svg id="visH" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+          <span class="cap">57 SOURCED EVENTS · 49 PROPOSED CONNECTIONS · 1200–1300</span>
+        </a>
+        <div class="body">
+          <div class="kicker">02 / History</div>
+          <h2>A century that transformed Asia</h2>
+          <p class="q">Did the Mongols connect Asia, or break it?</p>
+          <p>Travel from 1200 to 1300 on a map with no invented borders. Follow a web of connections, compare the century's beginning and end, and build your own argument from the evidence.</p>
+          <div class="verbs">Explore maps · Travel through time · Investigate connections</div>
+          <div class="btns">
+            <a class="btn solid" href="history/index.html">Explore</a>
+            <a class="btn" href="history/curiosity-lab-history.html" download>Download</a>
+            <button data-copy="pHist">Recreate: copy prompt</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="grid2" style="align-items:start">
+      <p class="manifesto">These investigations are deliberately unfinished.</p>
+      <div>
+        <p>An AI research partner did the slow parts: it found the datasets, ran the calculations, checked the sources and built the instruments. It did <b>not</b> write the conclusions. Each experiment ends where your thinking starts, with open questions, competing interpretations and doubts we couldn't resolve.</p>
+        <p>The physics investigation found that JWST and Newton agree. It also found that the four JWST instruments disagree with each other more than they should, and that catalogue values from a single paper agree suspiciously well. In the history investigation, all ten of the most connected events are "documented" ones. Documented events average 1.9 links, disputed ones 1.1. Is that a fact about the thirteenth century, or a bias in how its sources, and our web, were built?</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="home">
+  <div class="wrap">
+    <div class="kicker">Take the experiment home</div>
+    <h2 style="margin-top:.3em">Three ways in</h2>
+    <div class="three">
+      <div><span class="n">01</span><h3>Explore</h3><p>Open each investigation in your browser. No accounts, no tracking, nothing to install. It works on your phone.</p></div>
+      <div><span class="n">02</span><h3>Download</h3><p>Each experiment is a single standalone HTML file that works offline, with its data built in. Raw data and analysis scripts are in the site's <code>data/</code> folder.</p></div>
+      <div><span class="n">03</span><h3>Recreate</h3><p>Copy the original prompt into the AI agent you prefer. You'll get a different investigation. Comparing them is part of the experiment.</p></div>
+    </div>
+    <details class="pr" style="margin-top:20px"><summary>Read the physics prompt</summary><div class="prompt" id="pPhys">/*PROMPT_PHYSICS*/</div></details>
+    <details class="pr"><summary>Read the history prompt</summary><div class="prompt" id="pHist">/*PROMPT_HISTORY*/</div></details>
+  </div>
+</section>
+
+<footer><div class="wrap">The Curiosity Lab · Experiment 001. Built from public data (NASA Exoplanet Archive, STScI MAST / JWST, Natural Earth) and cited scholarship. Everything can be checked, and some of it is probably imperfect. That's the point.</div></footer>
+
+<script>
+const L=/*DATA*/;const NS="http://www.w3.org/2000/svg";
+function el(t,a={},p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+// physics visual: the real NIRISS transit, plus a starfield
+(function(){const s=document.getElementById("visP");let seed=3;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<140;i++)el("circle",{cx:r()*800,cy:r()*500,r:r()*1.3,fill:"#fff6dc",opacity:.2+r()*.5},s);
+  const X=t=>400+t*88,Y=f=>170+(1-f)*9000;
+  L.lc.t.forEach((t,i)=>el("circle",{cx:X(t),cy:Y(L.lc.f[i]),r:2.6,fill:"#9fc2e8",opacity:.85},s));
+  el("path",{d:"M"+L.lc.mt.map((t,i)=>X(t).toFixed(1)+","+Y(L.lc.mf[i]).toFixed(1)).join("L"),fill:"none",stroke:"#f7d488","stroke-width":2.5},s);
+  const t=el("text",{x:560,y:300,fill:"#f7d488","font-size":15,"font-family":"ui-monospace,monospace"},s);t.textContent="−2.1% of the starlight";
+  el("line",{x1:548,x2:548,y1:Y(1),y2:Y(0.979),stroke:"#f7d488","stroke-dasharray":"3 3"},s)})();
+// history visual: the network of proposed connections on the map
+(function(){const s=document.getElementById("visH"),M=L.map;s.setAttribute("viewBox",`40 40 ${M.W-80} ${M.H*0.86}`);
+  const px=lon=>(lon-M.lon0)*M.W/(M.lon1-M.lon0),py=lat=>(M.lat1-lat)*M.W/((M.lon1-M.lon0)*M.k);
+  const CC={pol:"#7e3a6b",war:"#b42318",trade:"#a16207",know:"#1f5f8b",rel:"#3f6212",pop:"#c2410c"};
+  el("path",{d:M.d,fill:"#f4efe3",stroke:"#b3a993","stroke-width":.7},s);const by={};L.ev.forEach(e=>by[e.id]=e);
+  L.links.forEach(([a,b])=>{a=by[a];b=by[b];const x1=px(a.lon),y1=py(a.lat),x2=px(b.lon),y2=py(b.lat);const mx=(x1+x2)/2,my=(y1+y2)/2-Math.hypot(x2-x1,y2-y1)*.25;el("path",{d:`M${x1},${y1}Q${mx},${my} ${x2},${y2}`,fill:"none",stroke:CC[a.c],"stroke-width":1.6,opacity:.6},s)});
+  L.ev.forEach(e=>el("circle",{cx:px(e.lon),cy:py(e.lat),r:5,fill:CC[e.c],stroke:"#fff","stroke-width":1.2},s))})();
+document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(document.getElementById(b.dataset.copy).innerText).then(()=>{const o=b.textContent;b.textContent="Copied ✓";setTimeout(()=>b.textContent=o,1600)})});
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+Imagine I am a secondary school history student interested in understanding how Asia transformed between 1200 and 1300.
+I want to go beyond memorising dates, rulers and battles. I want to understand how political, economic, cultural and demographic developments interacted throughout this century.
+Act as my historical research partner and conduct an exploratory investigation using publicly available historical sources, academic publications, historical maps and open datasets.
+Investigate developments such as:
+
+* The rise and expansion of the Mongol Empire.
+* The transformation of political territories and centres of power.
+* Changes in trade routes and economic connectivity.
+* Population movements and cultural exchanges.
+* The transmission of knowledge, technologies and religious ideas.
+* Connections between developments in geographically distant regions.
+
+Look for relationships between events rather than simply compiling a chronological overview.
+Create a visually compelling, standalone interactive HTML experience that allows me to travel through this century of Asian history.
+Consider interactive geographical maps, timelines, historical networks and comparisons between different periods. Allow me to explore individual events and their potential relationships with other developments.
+Clearly distinguish documented historical facts from interpretations, disputed claims and uncertain geographical boundaries. Cite the underlying sources and do not invent historical data to fill gaps.
+Conclude with several historically interesting questions and competing interpretations that I could investigate further, present to my classmates and defend using evidence.
+The objective is not to produce my history assignment for me. It is to create an environment in which I can explore history, formulate my own interpretations and develop an evidence-based argument.

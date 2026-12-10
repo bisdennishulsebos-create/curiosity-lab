@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beyond Newton's classroom · The Curiosity Lab</title>
+<meta name="claude:search" content="An interactive physics investigation for secondary-school students that uses real JWST transit light curves of the exoplanet WASP-39 b to weigh its star with Newton's law of gravitation. Students fit transits with sliders, find the orbital period, compare densities across 39 stars and play with a TRAPPIST-1 orbit simulator, then answer challenge questions. Like an interactive science notebook.">
+<meta name="description" content="A student-led investigation: can Newton's law of gravitation, applied to real James Webb Space Telescope light curves, weigh a star 700 light-years away?">
+<style>:root{
+  --paper:#f3efe6; --paper2:#ebe5d8; --card:#fbf9f4; --ink:#1c1b19; --ink2:#4a463f; --ink3:#7a746a;
+  --rule:#d6cfbf; --accent:#c2410c; --accent2:#1f5f8b; --gold:#a16207; --green:#3f6212; --plum:#7e3a6b;
+  --night:#0d1321; --night2:#18233a; --star:#f7d488;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent2)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;letter-spacing:-.01em}
+h1{font-size:clamp(2.2rem,6vw,4.2rem);margin:.2em 0 .3em}
+h2{font-size:clamp(1.6rem,3.6vw,2.4rem);margin:0 0 .4em}
+h3{font-size:1.25rem;margin:1.2em 0 .4em}
+p{margin:.5em 0 1em}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+.narrow{max-width:760px}
+.kicker{font:600 .78rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.lede{font-family:var(--serif);font-size:clamp(1.15rem,2.2vw,1.45rem);color:var(--ink2);line-height:1.45}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(243,239,230,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+.topbar .wrap{display:flex;align-items:center;gap:18px;height:52px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.topbar .wrap::-webkit-scrollbar{display:none}
+.topbar a{color:var(--ink2);text-decoration:none;font-size:.86rem}
+.topbar a:hover{color:var(--accent)}
+.topbar .brand{font:700 .8rem var(--mono);letter-spacing:.12em;color:var(--ink);margin-right:8px}
+section{padding:64px 0;border-bottom:1px solid var(--rule)}
+section.dark{background:var(--night);color:#e8e4da;border-bottom:none}
+section.dark .lede,section.dark p{color:#c9c3b6}
+section.dark a{color:var(--star)}
+.exhibit{display:flex;gap:14px;align-items:baseline;margin-bottom:6px}
+.exhibit .num{font:700 .8rem var(--mono);color:var(--accent);letter-spacing:.1em}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:20px}
+.dark .card{background:var(--night2);border-color:#2b3954}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media (max-width:820px){.grid2,.grid3{grid-template-columns:1fr}}
+.tag{display:inline-block;font:700 .66rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:4px;vertical-align:2px;margin-right:4px}
+.tag.obs{background:#dbeafe;color:#1e3a8a}
+.tag.der{background:#fde7d6;color:#9a3412}
+.tag.ass{background:#ede9fe;color:#5b21b6}
+.tag.int{background:#fef3c7;color:#92400e}
+.tag.dis{background:#fce7f3;color:#9d174d}
+.tag.doc{background:#dcfce7;color:#14532d}
+.tag.unc{background:#e5e7eb;color:#374151}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button,.btn{font:600 .85rem var(--sans);border:1px solid var(--ink);background:transparent;color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button:hover,.btn:hover{background:var(--ink);color:var(--paper)}
+button.on{background:var(--ink);color:var(--paper)}
+.dark button{border-color:#c9c3b6;color:#e8e4da}.dark button.on,.dark button:hover{background:#e8e4da;color:var(--night)}
+.btn.solid{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.solid:hover{background:#9a3412}
+label.ctl{display:block;font-size:.85rem;color:var(--ink2);margin:10px 0 2px}
+label.ctl b{font-family:var(--mono);color:var(--ink);font-weight:600}
+.dark label.ctl{color:#c9c3b6}.dark label.ctl b{color:#fff}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.readout{font:600 1.9rem/1.1 var(--serif);margin:.2em 0}
+.readout small{font:500 .8rem var(--sans);color:var(--ink3);display:block;margin-top:4px}
+.note{font-size:.88rem;color:var(--ink3)}
+.callout{border-left:3px solid var(--accent);padding:6px 0 6px 16px;margin:18px 0;font-family:var(--serif);font-size:1.12rem;color:var(--ink2)}
+.dark .callout{color:#e8e4da}
+.formula{font:1.05rem var(--mono);background:var(--paper2);padding:10px 14px;border-radius:6px;overflow-x:auto;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:700 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+td.num,th.num{text-align:right;font-family:var(--mono)}
+.tablewrap{overflow-x:auto}
+svg text{font-family:var(--sans)}
+.chart{width:100%;height:auto;display:block}
+.axis text{font-size:11px;fill:var(--ink3)}
+.axis line,.axis path{stroke:var(--rule)}
+.gridline{stroke:var(--rule);stroke-dasharray:2 3}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--paper);font-size:.8rem;padding:8px 10px;border-radius:6px;max-width:300px;z-index:100;opacity:0;transition:opacity .12s;line-height:1.4}
+details{border-top:1px solid var(--rule);padding:12px 0}
+details summary{cursor:pointer;font-weight:600;list-style:none}
+details summary::before{content:"+ ";color:var(--accent);font-family:var(--mono)}
+details[open] summary::before{content:"– "}
+.q{counter-increment:q;padding:16px 0 16px 46px;position:relative;border-top:1px solid var(--rule)}
+.q::before{content:counter(q,decimal-leading-zero);position:absolute;left:0;top:16px;font:700 1rem var(--mono);color:var(--accent)}
+.qs{counter-reset:q}
+.q textarea{width:100%;min-height:70px;margin-top:8px;font:inherit;font-size:.92rem;padding:10px;border:1px solid var(--rule);border-radius:6px;background:var(--card);resize:vertical}
+.prompt{white-space:pre-wrap;font:.82rem/1.55 var(--mono);background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:16px;max-height:340px;overflow:auto}
+footer{padding:40px 0 60px;font-size:.85rem;color:var(--ink3)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--ink2);margin:6px 0}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--paper2);font-size:.78rem;margin:2px 2px 0 0}
+.hero{padding:72px 0 56px}
+.backlink{font:600 .8rem var(--mono);letter-spacing:.08em;color:var(--ink2);text-decoration:none}
+.sr{position:absolute;left:-9999px}
+code{overflow-wrap:anywhere;font-family:var(--mono);font-size:.9em}
+.grid2>*,.grid3>*{min-width:0}
+</style>
+<style>
+.hero-dark{background:radial-gradient(ellipse at 70% 30%,#1b2a4a 0%,var(--night) 60%);color:#efe9dc;padding:80px 0 70px;position:relative;overflow:hidden}
+.hero-dark .lede{color:#cfc8b8}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
+.hero-dark .wrap{position:relative}
+.chain{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:26px}
+.chain>div{padding:14px;border-left:1px solid var(--rule);font-size:.9rem}
+.chain>div b{display:block;font-family:var(--serif);font-size:1.05rem;margin:6px 0 4px}
+@media (max-width:820px){.chain{grid-template-columns:1fr}.chain>div{border-left:none;border-top:1px solid var(--rule)}}
+.lcwrap{display:grid;grid-template-columns:1.7fr 1fr;gap:22px}
+@media (max-width:900px){.lcwrap{grid-template-columns:1fr}}
+.stat{display:flex;justify-content:space-between;font-size:.86rem;border-bottom:1px dashed var(--rule);padding:4px 0}
+.stat span:last-child{font-family:var(--mono)}
+#orbitCanvas{width:100%;height:auto;aspect-ratio:1/1;max-height:520px;display:block;background:var(--night);border-radius:10px}
+</style>
+</head>
+<body>
+<nav class="topbar"><div class="wrap">
+  <a class="brand" href="../index.html">THE CURIOSITY LAB</a>
+  <a href="#question">Question</a><a href="#reasoning">Reasoning</a><a href="#lightcurve">A · Light curves</a><a href="#clock">B · Clock</a><a href="#weigh">C · Weigh the star</a><a href="#survey">D · Other stars</a><a href="#orbits">E · Orbit lab</a><a href="#doubts">Doubts</a><a href="#defend">Defend it</a><a href="#next">Next</a><a href="#sources">Sources</a>
+</div></nav>
+
+<header class="hero-dark" id="question">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="wrap narrow">
+    <div class="kicker" style="color:var(--star)">Experiment 001 · Physics · Beyond Newton's classroom</div>
+    <h1>Can a classroom law weigh a star 700 light-years away?</h1>
+    <p class="lede">You've just learned Newton's laws of motion and his law of gravitation. Here we test them against real data. We use four transits of the planet WASP-39 b that the James Webb Space Telescope recorded in July 2022, and we try to measure its star without ever seeing the star's surface.</p>
+    <p class="note" style="color:#a9a291">This page is unfinished on purpose. The data, the calculations and the doubts are all here. The conclusion is yours to defend.</p>
+  </div>
+</header>
+
+<section id="reasoning">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">THE REASONING</span></div>
+    <h2>From F = ma to the density of a star</h2>
+    <div class="grid2">
+      <div>
+        <p>A planet on a circular orbit is always falling towards its star. Newton's second law says the force needed to keep something moving in a circle is <i>m·v²/a</i>. His law of gravitation says the star supplies a pull of <i>G·M·m/a²</i>. Set the two equal, use <i>v = 2πa/P</i>, and the planet's own mass drops out:</p>
+        <div class="formula">M = 4π² a³ / (G P²)</div>
+        <p style="margin-top:14px">We can't measure the orbit's size <i>a</i> in kilometres from a light curve. We <i>can</i> measure it in units of the star's radius, <i>a/R★</i>, from the shape of the dip. Divide both sides by the star's volume and something remarkable happens:</p>
+        <div class="formula">ρ★ = 3π (a/R★)³ / (G P²)</div>
+        <p class="note" style="margin-top:10px">This idea is known as the transit "stellar density" method (Seager &amp; Mallén-Ornelas 2003). It assumes a circular orbit and a planet much lighter than its star. We check both assumptions below.</p>
+      </div>
+      <div>
+        <p>So a light curve plus a clock gives the <b>average density of a star</b>, using nothing but Newton. Astronomers also estimate the same star's mass and radius in a completely different way: they read its spectrum and compare it with models of how stars shine. If Newton is right, the two numbers should agree.</p>
+        <div class="callout">Hypothesis: the density Newton's laws give us from JWST's light curves will match the density inferred from the star's light, within the uncertainties.</div>
+        <p>Throughout this page every number carries a label:</p>
+        <p><span class="tag obs">Observed</span> something a telescope measured directly<br>
+        <span class="tag der">Derived</span> something we calculated from observations<br>
+        <span class="tag ass">Assumed</span> something we took as true without testing it here</p>
+      </div>
+    </div>
+    <div class="chain">
+      <div><span class="tag obs">Observed</span><b>Brightness vs time</b>JWST counts photons from the star every few seconds.</div>
+      <div><span class="tag der">Derived</span><b>Dip shape → a/R★</b>How long the dip lasts and how sharp its edges are.</div>
+      <div><span class="tag der">Derived</span><b>Dip timing → P</b>Four dips spread over 20 days give the orbital period.</div>
+      <div><span class="tag ass">Assumed</span><b>Newton's gravity</b>Circular orbit, planet's mass ≪ star's mass.</div>
+      <div><span class="tag der">Derived</span><b>ρ★ and M★</b>Compared with an independent estimate from the star's spectrum.</div>
+    </div>
+  </div>
+</section>
+
+<section id="lightcurve">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">EXHIBIT A</span></div>
+    <h2>What JWST actually recorded</h2>
+    <p class="lede narrow">Each dot is the star's total brightness, averaged over 4 minutes. When WASP-39 b passes in front of its star, about 2% of the light disappears. Try fitting the dip yourself before you press "best fit".</p>
+    <div class="btns" id="instBtns"></div>
+    <div class="lcwrap">
+      <div class="card">
+        <div class="btns" style="margin-top:0">
+          <button id="rawBtn">Show raw (as recorded)</button>
+          <button id="bestBtn">Best fit</button>
+        </div>
+        <svg id="lcChart" class="chart" viewBox="0 0 720 400" role="img" aria-label="JWST light curve of WASP-39 b with adjustable transit model"></svg>
+        <p class="note" id="lcNote"></p>
+      </div>
+      <div class="card">
+        <svg id="geom" class="chart" style="max-width:340px;margin:0 auto" viewBox="0 0 300 170" aria-label="Transit geometry: the planet crossing the star"></svg>
+        <label class="ctl">Orbit size a/R★ <b id="vA"></b></label><input type="range" id="sA" min="8" max="15" step="0.01">
+        <label class="ctl">Impact parameter b (0 = crosses the centre) <b id="vB"></b></label><input type="range" id="sB" min="0" max="0.9" step="0.005">
+        <label class="ctl">Planet size Rp/R★ <b id="vP"></b></label><input type="range" id="sP" min="0.10" max="0.18" step="0.0005">
+        <div class="stat"><span>Average miss, your model (smaller = better)</span><span id="chi"></span></div>
+        <div class="stat"><span>Average miss, best fit</span><span id="chiBest"></span></div>
+        <div class="stat"><span>Dip duration your model predicts</span><span id="dur"></span></div>
+        <div style="margin-top:14px"><span class="tag der">Derived</span> With <i>your</i> a/R★, Newton says the star's density is</div>
+        <div class="readout" id="rhoLive"></div>
+      </div>
+    </div>
+    <details>
+      <summary>How the "best fit" was made (and where it could be wrong)</summary>
+      <p>We downloaded the pipeline's white-light curves (<code>*_whtlt.ecsv</code>) from MAST for JWST programme 1366 and fitted each one with a transit model. The model has a limb-darkened star (quadratic law, coefficients fitted freely), a circular orbit, and a smooth baseline (quadratic in time). The first 30 minutes are discarded because the detector settles after it starts. For NIRSpec PRISM we removed 5σ outliers (cosmic rays) and averaged it to 1-minute points first. For NIRSpec G395H we added a <b>step</b> in brightness part-way through the transit: the raw data shows a sudden jump (switch on "raw" to see it). Steps like this are consistent with the small mirror-segment "tilt events" JWST is known to have, but we haven't confirmed the cause. Uncertainties are inflated for correlated ("red") noise. The fitting code is in <code>data/physics/scripts/fitw39.py</code>.</p>
+      <p>Published analyses of the same data use far more careful methods, and they report a/R★ ≈ 11.39 ± 0.01 (Carter et al. 2024). Our four values range from about 11.4 to 11.7. That spread is bigger than our formal error bars, which is a clue we follow up under <a href="#doubts">Doubts</a>.</p>
+    </details>
+  </div>
+</section>
+
+<section id="clock">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">EXHIBIT B</span></div>
+    <h2>A clock made of shadows</h2>
+    <p class="lede narrow">JWST caught four transits on four different days, using four different instruments. If the orbit is a steady Newtonian ellipse, the dips must arrive like clockwork. Find the period that makes all four line up.</p>
+    <div class="grid2">
+      <div class="card">
+        <label class="ctl">Your period guess <b id="vPer"></b></label>
+        <input type="range" id="sPer" min="4.040" max="4.070" step="0.00002">
+        <svg id="ocChart" class="chart" viewBox="0 0 520 300" aria-label="Observed minus calculated transit times"></svg>
+        <p class="note">Vertical axis: how early (−) or late (+) each dip arrived compared with your clock, in minutes. A good period gives a flat line through zero.</p>
+      </div>
+      <div class="card">
+        <div class="tablewrap"><table id="clockTable"></table></div>
+        <div style="margin-top:16px"><span class="tag der">Derived</span> Weighted straight-line fit to the four times:</div>
+        <div class="readout" id="perBest"></div>
+        <p class="note" id="perNote"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="weigh">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">EXHIBIT C</span></div>
+    <h2>Weighing the star</h2>
+    <p class="lede narrow">Now combine A and B in Newton's equation. Each JWST instrument gives its own estimate of the star's density, and two spectroscopic studies give independent ones. Do they agree?</p>
+    <div class="grid2">
+      <div class="card">
+        <svg id="rhoChart" class="chart" viewBox="0 0 520 330" aria-label="Stellar density estimates compared"></svg>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Newton + JWST light curve (this investigation)</span><span><i style="background:var(--accent2)"></i>From the star's spectrum and stellar models</span></div>
+      </div>
+      <div class="card">
+        <p>Density alone isn't mass. If we also trust an independent measurement of the star's <b>radius</b>, Newton gives its <b>mass</b>. Slide the radius and see what mass Newton demands.</p>
+        <label class="ctl">Assumed stellar radius R★ (Suns) <b id="vR"></b></label>
+        <input type="range" id="sR" min="0.80" max="1.10" step="0.005">
+        <div><span class="tag der">Derived</span> Mass Newton requires (using the mean JWST density)</div>
+        <div class="readout" id="massOut"></div>
+        <p class="note">Published radius estimates for WASP-39 range from 0.895 ± 0.023 (Faedi et al. 2011) to 0.939 ± 0.022 R☉ (Mancini et al. 2018). Stellar-model masses are 0.93 ± 0.03 and 0.913 ± 0.047 M☉.</p>
+        <div class="callout" style="font-size:1rem">For comparison: the Sun's mean density is 1.41 g/cm³, and water's is 1.00.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="survey">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">EXHIBIT D</span></div>
+    <h2>Is WASP-39 special? Testing 39 more stars</h2>
+    <p class="lede narrow">We pulled every star in a list of JWST transit targets from the NASA Exoplanet Archive. We kept those with published a/R★, period, stellar mass and radius, and checked in the MAST archive that JWST really did take time-series data of each one. If Newton holds, every point should sit on the diagonal line.</p>
+    <div class="btns" id="survBtns"></div>
+    <div class="grid2">
+      <div class="card">
+        <svg id="survChart" class="chart" viewBox="0 0 520 470" aria-label="Transit density versus spectroscopic density for JWST targets"></svg>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Orbit and star from <b>different</b> papers</span><span><i style="background:transparent;border:1.5px solid var(--ink3)"></i>Both from the <b>same</b> paper</span></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">How far off is each star?</h3>
+        <p class="note">Each dot is one star's disagreement, measured in units of its combined uncertainty (σ). If the uncertainties are honest, about two-thirds of the dots should fall inside the shaded ±1σ band, and nearly all inside ±2σ.</p>
+        <svg id="zChart" class="chart" viewBox="0 0 520 230" aria-label="Disagreement in sigma"></svg>
+        <div class="callout" id="zFinding" style="font-size:1rem"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="orbits" class="dark">
+  <div class="wrap">
+    <div class="exhibit"><span class="num" style="color:var(--star)">EXHIBIT E · ORBIT LAB</span></div>
+    <h2>Seven planets, one law: TRAPPIST-1</h2>
+    <p class="lede narrow">TRAPPIST-1 is a tiny red star with seven Earth-sized planets, and JWST has observed it dozens of times. The planets move at their real relative distances. Change the star's mass and watch Newton's predicted planets (ghost rings) drift away from the real ones.</p>
+    <div class="grid2">
+      <div><canvas id="orbitCanvas" width="1040" height="1040" aria-label="Animated orbits of the TRAPPIST-1 planets"></canvas></div>
+      <div>
+        <label class="ctl">Star mass you assume <b id="vM"></b></label>
+        <input type="range" id="sM" min="0.03" max="0.25" step="0.0005">
+        <label class="ctl">Animation speed <b id="vSpd"></b></label>
+        <input type="range" id="sSpd" min="0.2" max="6" step="0.1" value="1.5">
+        <div class="btns"><button id="mReset">Reset to 0.0898 M☉</button></div>
+        <div class="tablewrap"><table id="t1Table"></table></div>
+        <h3>Kepler's third law, hidden inside Newton</h3>
+        <svg id="keplerChart" class="chart" viewBox="0 0 520 300" aria-label="Log orbital period versus log orbital distance"></svg>
+        <p class="note" id="keplerNote"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="doubts">
+  <div class="wrap narrow">
+    <div class="exhibit"><span class="num">DOUBTS</span></div>
+    <h2>Where the investigation could be wrong</h2>
+    <p>Good science is mostly an argument with yourself. These are the problems we found. None of them is fully resolved.</p>
+    <details open><summary>Four instruments, four answers that disagree more than they should</summary>
+      <p id="spreadText"></p>
+      <p>Possible causes: the star's limb darkening changes with wavelength, and each instrument sees different wavelengths. There's a known trade-off between a/R★ and b, since a dip can look the same if the planet is farther away but crosses nearer the centre. The detectors behave differently, the G395H step and the partly saturated PRISM data are two examples, and our baseline model is simple. <b>Which of these would you test first, and how?</b></p></details>
+    <details><summary>The clock disagrees with itself, slightly</summary>
+      <p id="clockDoubt"></p></details>
+    <details><summary>"Too good to be true" agreement in the catalogue</summary>
+      <p>In Exhibit D, stars whose orbit and stellar properties come from the <i>same</i> paper agree with Newton far better than random measurement errors allow. A likely reason: many papers fit the light curve <i>using</i> the star's density from its spectrum as a starting assumption (a "prior"), or derive one quantity from the other. If so, those points aren't independent tests at all. Only the independent pairs are a fair test, and there are just 11 of them. We haven't checked each paper's method, so this is an interpretation, not a proven fact.</p></details>
+    <details><summary>Is the orbit really circular?</summary>
+      <p>The formula assumes a circle. The catalogue gives WASP-39 b an eccentricity of about 0. An eccentric orbit would make the planet cross faster or slower than average and bias a/R★. JWST can test this independently: a circular orbit puts the <i>eclipse</i> (the planet passing behind the star) exactly half a period after the transit.</p></details>
+    <details><summary>Does the planet's own mass matter?</summary>
+      <p>Strictly, Newton gives M★ + M<sub>planet</sub>. WASP-39 b has about 0.28 Jupiter masses, or 0.03% of its star's mass. That's far smaller than our other uncertainties, so ignoring it is safe here. It wouldn't be safe for a star with a much heavier companion.</p></details>
+    <details><summary>Are the "independent" stellar values really independent of Newton?</summary>
+      <p>Stellar radii are often based on Gaia distances and brightness, which involves no gravity. Stellar masses usually come from evolution models, and those models are built on physics that includes gravity. So the comparison isn't "Newton vs no-Newton". It's a consistency check between two very different routes.</p></details>
+  </div>
+</section>
+
+<section id="ledger">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">THE LEDGER</span></div>
+    <h2>What we saw, what we calculated, what we assumed</h2>
+    <div class="tablewrap"><table>
+      <tr><th>Statement</th><th>Type</th><th>Basis</th></tr>
+      <tr><td>The star dims by about 2.1% for about 2.8 hours, four times</td><td><span class="tag obs">Observed</span></td><td>JWST programme 1366 white-light curves, MAST</td></tr>
+      <tr><td>The dips repeat every 4.0553 days</td><td><span class="tag der">Derived</span></td><td>Straight-line fit to our four measured mid-transit times</td></tr>
+      <tr><td>The orbit is about 11.4 star-radii across (a/R★)</td><td><span class="tag der">Derived</span></td><td>Transit model fit; depends on the limb-darkening law and the baseline model</td></tr>
+      <tr><td>Gravity follows F = GMm/r² at this distance</td><td><span class="tag ass">Assumed</span></td><td>Newton (1687); tested indirectly here</td></tr>
+      <tr><td>The orbit is circular, and the planet's mass is negligible</td><td><span class="tag ass">Assumed</span></td><td>Catalogue eccentricity ≈ 0; planet mass ≈ 0.03% of the star's</td></tr>
+      <tr><td>The star's mean density is about 1.7–1.85 g/cm³</td><td><span class="tag der">Derived</span></td><td>ρ★ = 3π(a/R★)³/(GP²)</td></tr>
+      <tr><td>The star's radius is 0.90–0.94 R☉, and its mass 0.91–0.93 M☉</td><td><span class="tag obs">Observed</span> + <span class="tag der">Derived</span></td><td>Spectroscopy and stellar models (Faedi 2011; Mancini 2018)</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section id="defend">
+  <div class="wrap narrow">
+    <div class="exhibit"><span class="num">DEFEND IT</span></div>
+    <h2>Your turn: interpret and defend</h2>
+    <p>Write your answers here (they stay in your browser only). Then try to convince someone who disagrees.</p>
+    <div class="qs">
+      <div class="q"><b>Do these observations support Newton's law of gravitation, or only fail to contradict it?</b> Is there a difference? What result would have <i>contradicted</i> it?<textarea data-k="p1"></textarea></div>
+      <div class="q"><b>Our four density values disagree by more than their error bars.</b> Does that mean Newton is wrong, our error bars are wrong, or something else? Use Exhibit A to argue your case.<textarea data-k="p2"></textarea></div>
+      <div class="q"><b>In Exhibit A, set b to 0.2 and then find the a/R★ that fits best.</b> Now set b to 0.6. What does this tell you about how confidently we know the star's density?<textarea data-k="p3"></textarea></div>
+      <div class="q"><b>Why might "same paper" points agree so well?</b> Should a scientist trust agreement that is too good? How would you check one of those papers?<textarea data-k="p4"></textarea></div>
+      <div class="q"><b>In the Orbit Lab, can the TRAPPIST-1 catalogue values be used to <i>test</i> Newton?</b> Hint: the published orbits came from a computer model that already assumed Newton's gravity. What would be a fair test?<textarea data-k="p5"></textarea></div>
+      <div class="q"><b>WASP-39 is about 700 light-years away.</b> Which single number in this whole chain would you most want to measure better, and why?<textarea data-k="p6"></textarea></div>
+    </div>
+  </div>
+</section>
+
+<section id="next">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">WHAT WOULD YOU INVESTIGATE NEXT?</span></div>
+    <h2>Unanswered questions to take to your own AI research partner</h2>
+    <div class="grid2">
+      <div>
+        <ul>
+          <li><b>Eclipse timing.</b> JWST programme 2783 observed WASP-39 with MIRI. Does the eclipse happen exactly half an orbit after the transit, as a circular orbit requires?</li>
+          <li><b>Transit-timing variations.</b> The TRAPPIST-1 planets tug on each other, so their transits arrive minutes early or late. Can you fit a few JWST TRAPPIST-1 transits and detect this?</li>
+          <li><b>Colour-dependent size.</b> WASP-39 b looks slightly bigger at some wavelengths (compare the Rp/R★ values for each instrument). That's how JWST found carbon dioxide in its atmosphere. Can you see it in our numbers?</li>
+          <li><b>Is the step a tilt event?</b> Find JWST documentation on mirror tilt events and check whether the G395H jump fits the description.</li>
+          <li><b>Tidal decay.</b> Some hot Jupiters (WASP-12 b, for example) are spiralling inwards. Is WASP-39 b's period changing?</li>
+        </ul>
+      </div>
+      <div>
+        <p><b>Recreate this investigation.</b> Paste the original prompt into the AI agent of your choice. You'll probably get a different investigation, and that's the point.</p>
+        <div class="prompt" id="promptText">Imagine I am a secondary school student who has just learned Newton&#x27;s laws of motion and the principles of gravitation.
+I am curious whether I can observe these principles in action using real astronomical data.
+Act as my scientific research partner and conduct an exploratory investigation using publicly available James Webb Space Telescope observations and complementary astronomical datasets where necessary.
+
+* Identify interesting astronomical phenomena through which Newtonian mechanics can be investigated.
+* Find and retrieve actual publicly available observational data from credible scientific repositories.
+* Formulate hypotheses based on Newton&#x27;s laws.
+* Perform quantitative analyses using the retrieved data.
+* Compare theoretical predictions with actual observations.
+* Investigate discrepancies, uncertainties and alternative explanations.
+* Clearly distinguish direct observations, derived calculations and theoretical assumptions.
+
+Do not simply explain Newton&#x27;s laws or reproduce an existing educational example. Conduct an actual investigation with real data.
+Create a visually compelling, standalone interactive HTML experience that allows me to explore the findings, manipulate relevant physical parameters, inspect the underlying observations and understand the relationship between theory and evidence.
+Include reproducible calculations, references to the original datasets and explanations accessible to a secondary school student.
+The final experience should also contain questions that challenge me to interpret and defend the findings myself.
+</div>
+        <div class="btns"><button id="copyPrompt">Copy prompt</button><a class="btn" href="curiosity-lab-physics.html" download>Download this page (works offline)</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sources">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">SOURCES &amp; REPRODUCIBILITY</span></div>
+    <h2>Check everything</h2>
+    <div class="grid2">
+      <div>
+        <h3>Observations (direct)</h3>
+        <ul class="note" id="srcFiles"></ul>
+        <p class="note">Download any file at <code>https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:JWST/product/&lt;filename&gt;</code>. JWST Early Release Science programme 1366 (PI N. Batalha). Data retrieved 9 December 2026.</p>
+        <h3>Catalogues</h3>
+        <ul class="note">
+          <li>NASA Exoplanet Archive, Planetary Systems (PS) and Composite Parameters (PSCompPars) tables, queried via TAP on 9 Dec 2026. <a href="https://exoplanetarchive.ipac.caltech.edu/">exoplanetarchive.ipac.caltech.edu</a></li>
+          <li>JWST programme IDs for each star: MAST CAOM position search (radius 0.01°), time-series products only.</li>
+        </ul>
+        <h3>Papers</h3>
+        <ul class="note">
+          <li>Newton, I. (1687). <i>Philosophiæ Naturalis Principia Mathematica.</i></li>
+          <li>Seager, S. &amp; Mallén-Ornelas, G. (2003). ApJ 585, 1038: transit-derived stellar density.</li>
+          <li>Faedi, F. et al. (2011). A&amp;A 531, A40: discovery of WASP-39 b, stellar parameters.</li>
+          <li>Mancini, L. et al. (2018). A&amp;A 613, A41: WASP-39 stellar parameters.</li>
+          <li>JWST Transiting Exoplanet Community ERS Team (2023). Nature 614, 649. Also Rustamkulov et al., Alderson et al., Ahrer et al., Feinstein et al. (2023), Nature 614.</li>
+          <li>Carter, A. L. et al. (2024). Nature Astronomy 8, 1008: benchmark JWST spectrum of WASP-39 b.</li>
+          <li>Agol, E. et al. (2021). Planetary Science Journal 2, 1: TRAPPIST-1 masses and orbits.</li>
+          <li>Kipping, D. (2013). MNRAS 435, 2152: limb-darkening parameterisation used in the fit.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Reproduce the numbers</h3>
+        <p class="note">The Python scripts and raw files are in <code>data/physics/</code> next to this page. The key calculation:</p>
+        <div class="prompt">G   = 6.674e-11                  # m³ kg⁻¹ s⁻²
+P   = 4.05528 * 86400            # orbital period [s]   (Exhibit B)
+aR  = 11.39                      # a / R★               (Exhibit A)
+rho = 3*pi*aR**3 / (G*P**2)      # kg m⁻³
+print(rho/1000)                  # → ≈ 1.70 g/cm³
+
+# mass, if R★ = 0.939 R☉ (Mancini et al. 2018)
+R   = 0.939 * 6.957e8
+M   = rho * 4/3*pi*R**3 / 1.989e30
+print(M)                         # → ≈ 1.00 M☉</div>
+        <h3>The 39-star survey</h3>
+        <div class="tablewrap" style="max-height:360px;overflow:auto"><table id="survTable"></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">The Curiosity Lab · Experiment 001 · Physics. An investigation built with an AI research partner from public data. Every calculation can be checked, and some are probably imperfect. <a href="../index.html">Back to the Lab</a>.</div></footer>
+<div class="tip" id="tip"></div>
+
+<script>
+const D={"w39":{"P":4.055278829780946,"Pe":9.075766917472208e-05,"T0":59770.835652716356,"T0e":8.523081058405906e-05,"oc_s":[15.9,7.58,-15.07,8.86],"chi2":40.0328159766645,"sets":[{"name":"NIRSpec PRISM","wl":"0.6\u20135.3 \u00b5m","file":"jw01366-o004_t001_nirspec_clear-prism-s1600a1-sub512_whtlt.ecsv","epoch":0,"t0":59770.835808975215,"t0e":0.00012189380643687354,"rp":0.14808937954112028,"rpe":0.0009749300035377627,"aR":11.713137939270974,"aRe":0.09977199992703843,"b":0.4198639671806821,"be":0.006135498830136206,"u1":0.00867057557788753,"u2":0.5292292430367098,"rho":1.848569454371308,"rhoe":0.04723817529276698,"sig_ppm":1218.3488910519102,"beta":1.0,"npts":525,"step_hr":null,"step_frac":null,"bin_t":[-4.0555,-3.9918,-3.9206,-3.8488,-3.7828,-3.7195,-3.6544,-3.5883,-3.515,-3.4487,-3.3933,-3.3212,-3.2524,-3.1841,-3.1229,-3.0544,-2.9865,-2.9142,-2.8472,-2.7854,-2.7141,-2.6429,-2.5796,-2.5178,-2.4505,-2.3853,-2.3169,-2.2548,-2.1831,-2.1203,-2.0561,-1.9874,-1.9119,-1.8465,-1.7842,-1.7176,-1.6504,-1.5857,-1.5195,-1.4561,-1.3795,-1.3127,-1.2497,-1.1865,-1.1185,-1.05,-0.9812,-0.9172,-0.8527,-0.7802,-0.716,-0.6525,-0.5835,-0.5145,-0.4462,-0.383,-0.3206,-0.2518,-0.183,-0.1151,-0.0515,0.0127,0.0809,0.1499,0.2208,0.285,0.3493,0.4178,0.4822,0.5468,0.6161,0.6846,0.7537,0.819,0.8827,0.9528,1.016,1.079,1.147,1.2152,1.2797,1.3457,1.4156,1.4896,1.5521,1.6141,1.6817,1.7553,1.8191,1.8881,1.9524,2.0139,2.0745,2.1453,2.2107,2.2822,2.3506,2.4192,2.4838,2.5459,2.6111,2.6802,2.7448,2.8125,2.8834,2.9551,3.0156,3.0781,3.1504,3.223,3.2917,3.3527,3.4106,3.4839,3.5538,3.5976],"bin_f":[0.999098,1.000941,0.999971,1.000489,1.000827,0.99935,1.001039,0.999323,1.000194,1.001116,0.999604,1.000116,1.000945,0.998019,0.999446,1.000947,1.000825,0.999218,0.999818,0.999421,1.000603,0.998946,0.999938,0.998845,0.998181,0.999615,1.001244,1.000846,0.999298,0.999954,1.001055,1.000917,0.999218,1.000314,1.000675,1.00035,0.998713,1.000142,0.99937,1.000097,0.997917,0.997096,0.994151,0.990413,0.98606,0.982379,0.979933,0.978841,0.978173,0.977727,0.976816,0.97696,0.976584,0.976043,0.97631,0.976325,0.976009,0.976056,0.976029,0.976184,0.9762,0.976009,0.976216,0.976155,0.975665,0.976557,0.976173,0.976176,0.976265,0.97651,0.97639,0.976698,0.97702,0.977691,0.977874,0.978711,0.980943,0.983688,0.988147,0.992158,0.995575,0.998548,0.998704,1.000567,1.000827,0.999182,1.000565,1.000553,0.998969,1.000598,1.000083,1.000156,1.000561,1.000528,1.000456,1.00037,0.999704,1.00048,1.000471,1.000449,1.000231,0.997995,1.000418,1.000354,1.000341,1.000252,1.000109,0.999536,1.000152,0.999813,1.000167,0.997852,1.000004,0.999923,1.000028,0.999879],"bin_e":[0.001298,0.000137,0.000788,0.000528,0.000144,0.000574,2.3e-05,0.000844,0.000537,0.00015,0.001095,0.000292,0.000123,0.001465,0.000777,0.000131,0.00012,0.001585,0.000787,0.000767,0.000407,0.001014,0.00092,0.000671,0.001734,0.001185,7.9e-05,0.000217,0.001036,0.000443,9.3e-05,0.000299,0.00085,0.000494,0.000396,0.000685,0.001128,0.000555,0.001645,0.000576,0.001392,0.000397,0.000472,0.000443,0.000455,0.000428,0.000193,0.00019,0.000117,0.000346,0.000314,0.000293,0.000178,0.000209,0.000203,0.000126,0.000101,0.000311,0.000141,0.000211,0.000214,0.000253,0.000213,0.000208,0.000213,0.000214,0.00016,0.000241,0.000241,0.000271,0.000155,0.000229,0.000196,0.000129,0.000502,0.000241,0.000442,0.000468,0.000489,0.000486,0.000346,0.000344,0.001456,0.000137,7.5e-05,0.001147,5.6e-05,6.8e-05,0.00131,9e-05,0.000411,0.000407,7.3e-05,9.6e-05,0.000119,0.000166,0.000586,6.8e-05,9e-05,3.1e-05,0.000125,0.001176,7.7e-05,0.000143,5.5e-05,2.5e-05,0.000104,0.000341,7.2e-05,0.000308,8.4e-05,0.001676,0.000116,0.000117,2.3e-05,3.6e-05],"raw_f":[1.000654,1.002473,1.001472,1.001962,1.002275,1.000771,1.002438,1.000694,1.001539,1.002439,1.000906,1.001393,1.0022,0.999247,1.000656,1.002137,1.001993,1.000362,1.000942,1.000527,1.00169,1.000011,1.000987,0.999876,0.999194,1.000613,1.002227,1.001813,1.000247,1.00089,1.001977,1.001824,1.000108,1.001192,1.001542,1.001204,0.999553,1.000973,1.000189,1.000906,0.998713,0.997882,0.994925,0.991176,0.986811,0.98312,0.980663,0.979564,0.97889,0.978436,0.977519,0.977659,0.977278,0.976732,0.976995,0.977007,0.976687,0.976732,0.976703,0.976856,0.976871,0.976678,0.976885,0.976824,0.976334,0.977227,0.976845,0.97685,0.976941,0.977188,0.977072,0.977383,0.977709,0.978385,0.978574,0.979416,0.981655,0.984408,0.988877,0.992898,0.996325,0.999308,0.999473,1.001347,1.001617,0.999979,1.001374,1.001374,0.999799,1.001441,1.000938,1.001022,1.001439,1.00142,1.001362,1.001291,1.000639,1.001432,1.001438,1.001431,1.001229,0.999008,1.00145,1.001405,1.001411,1.001342,1.001215,1.000661,1.001299,1.000982,1.001358,0.99906,1.001234,1.001176,1.001306,1.001172],"mod_t":[-4.0,-3.975,-3.95,-3.925,-3.9,-3.875,-3.85,-3.825,-3.8,-3.775,-3.75,-3.725,-3.7,-3.675,-3.65,-3.625,-3.6,-3.575,-3.55,-3.525,-3.5,-3.475,-3.45,-3.425,-3.4,-3.375,-3.35,-3.325,-3.3,-3.275,-3.25,-3.225,-3.2,-3.175,-3.15,-3.125,-3.1,-3.075,-3.05,-3.025,-3.0,-2.975,-2.95,-2.925,-2.9,-2.875,-2.85,-2.825,-2.8,-2.775,-2.75,-2.725,-2.7,-2.675,-2.65,-2.625,-2.6,-2.575,-2.55,-2.525,-2.5,-2.475,-2.45,-2.425,-2.4,-2.375,-2.35,-2.325,-2.3,-2.275,-2.25,-2.225,-2.2,-2.175,-2.15,-2.125,-2.1,-2.075,-2.05,-2.025,-2.0,-1.975,-1.95,-1.925,-1.9,-1.875,-1.85,-1.825,-1.8,-1.775,-1.75,-1.725,-1.7,-1.675,-1.65,-1.625,-1.6,-1.575,-1.55,-1.525,-1.5,-1.475,-1.45,-1.425,-1.4,-1.375,-1.35,-1.325,-1.3,-1.275,-1.25,-1.225,-1.2,-1.175,-1.15,-1.125,-1.1,-1.075,-1.05,-1.025,-1.0,-0.975,-0.95,-0.925,-0.9,-0.875,-0.85,-0.825,-0.8,-0.775,-0.75,-0.725,-0.7,-0.675,-0.65,-0.625,-0.6,-0.575,-0.55,-0.525,-0.5,-0.475,-0.45,-0.425,-0.4,-0.375,-0.35,-0.325,-0.3,-0.275,-0.25,-0.225,-0.2,-0.175,-0.15,-0.125,-0.1,-0.075,-0.05,-0.025,0.0,0.025,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.225,0.25,0.275,0.3,0.325,0.35,0.375,0.4,0.425,0.45,0.475,0.5,0.525,0.55,0.575,0.6,0.625,0.65,0.675,0.7,0.725,0.75,0.775,0.8,0.825,0.85,0.875,0.9,0.925,0.95,0.975,1.0,1.025,1.05,1.075,1.1,1.125,1.15,1.175,1.2,1.225,1.25,1.275,1.3,1.325,1.35,1.375,1.4,1.425,1.45,1.475,1.5,1.525,1.55,1.575,1.6,1.625,1.65,1.675,1.7,1.725,1.75,1.775,1.8,1.825,1.85,1.875,1.9,1.925,1.95,1.975,2.0,2.025,2.05,2.075,2.1,2.125,2.15,2.175,2.2,2.225,2.25,2.275,2.3,2.325,2.35,2.375,2.4,2.425,2.45,2.475,2.5,2.525,2.55,2.575,2.6,2.625,2.65,2.675,2.7,2.725,2.75,2.775,2.8,2.825,2.85,2.875,2.9,2.925,2.95,2.975,3.0,3.025,3.05,3.075,3.1,3.125,3.15,3.175,3.2,3.225,3.25,3.275,3.3,3.325,3.35,3.375,3.4,3.425,3.45,3.475,3.5,3.525,3.55,3.575,3.6,3.625,3.65,3.675,3.7,3.725,3.75,3.775,3.8,3.825,3.85,3.875,3.9,3.925,3.95,3.975,4.0],"mod_f":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.999846,0.999324,0.998568,0.997629,0.996541,0.995333,0.994019,0.992625,0.991173,0.989683,0.988167,0.986658,0.985166,0.983728,0.982365,0.981125,0.980068,0.979365,0.978958,0.978616,0.978322,0.978066,0.977844,0.977651,0.977473,0.977318,0.977181,0.977058,0.976944,0.976841,0.976754,0.97667,0.976597,0.976531,0.976471,0.976422,0.976373,0.976331,0.97629,0.976257,0.976226,0.976196,0.976178,0.976151,0.97613,0.976113,0.976096,0.976083,0.97608,0.976064,0.976058,0.976047,0.976041,0.976042,0.976035,0.976033,0.976036,0.976033,0.976035,0.976042,0.976041,0.976047,0.976058,0.976064,0.97608,0.976083,0.976096,0.976113,0.97613,0.976151,0.976178,0.976196,0.976226,0.976257,0.97629,0.976331,0.976373,0.976422,0.976471,0.976531,0.976597,0.97667,0.976754,0.976841,0.976944,0.977058,0.977181,0.977318,0.977473,0.977651,0.977844,0.978066,0.978322,0.978616,0.978958,0.979365,0.980068,0.981125,0.982365,0.983728,0.985166,0.986658,0.988167,0.989683,0.991173,0.992625,0.994019,0.995333,0.996541,0.997629,0.998568,0.999324,0.999846,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0]},{"name":"NIRCam F322W2","wl":"2.4\u20134.0 \u00b5m","file":"jw01366-o002_t001_nircam_f322w2-grismr-subgrism256_whtlt.ecsv","epoch":3,"t0":59783.0015803209,"t0e":4.738508908600721e-05,"rp":0.1457284289155279,"rpe":0.0002718543340854867,"aR":11.387148229245065,"aRe":0.03536073862207543,"b":0.4534890502929652,"be":0.0037569724953400723,"u1":0.13729324073480653,"u2":0.04049957569132479,"rho":1.6984818924819982,"rhoe":0.015823171775518823,"sig_ppm":333.56421808355253,"beta":1.0062285823794526,"npts":339,"step_hr":null,"step_frac":null,"bin_t":[-4.0265,-3.9592,-3.8919,-3.8245,-3.7572,-3.6898,-3.6225,-3.5551,-3.4878,-3.4204,-3.3531,-3.2857,-3.2184,-3.1511,-3.0837,-3.0164,-2.9602,-2.8817,-2.8143,-2.747,-2.6796,-2.6123,-2.5449,-2.4776,-2.4103,-2.3429,-2.2756,-2.2082,-2.1409,-2.0735,-2.0062,-1.9388,-1.8715,-1.8154,-1.7592,-1.6919,-1.6246,-1.5572,-1.4899,-1.4225,-1.3552,-1.2878,-1.2205,-1.1531,-1.0858,-1.0184,-0.9511,-0.8838,-0.8164,-0.7491,-0.6817,-0.6144,-0.547,-0.4797,-0.4123,-0.345,-0.2776,-0.2103,-0.143,-0.0756,-0.0083,0.0591,0.1264,0.1938,0.2611,0.3285,0.3846,0.4407,0.508,0.5754,0.6427,0.7101,0.7774,0.8448,0.9121,0.9795,1.0468,1.1142,1.1815,1.2488,1.3162,1.3835,1.4509,1.5182,1.5856,1.6529,1.7203,1.7876,1.855,1.9223,1.9896,2.057,2.1243,2.1917,2.259,2.3264,2.3937,2.4611,2.5284,2.5845,2.6407,2.708,2.7753,2.8427,2.91,2.9774,3.0447,3.1121,3.1794,3.2468,3.3141,3.3815,3.4488,3.5161,3.5835],"bin_f":[0.999946,0.999742,0.999796,1.000022,0.999948,0.999707,1.000109,1.000004,1.000187,1.000134,1.000012,1.000449,0.999931,1.00015,1.000414,0.999994,1.00006,0.999816,0.999884,1.000179,0.999714,1.00022,1.0,1.000075,0.999934,0.999822,0.999817,1.000113,0.999721,1.000059,1.00002,1.000229,0.999988,0.999819,0.999772,0.999729,1.000326,1.000307,1.000143,0.999713,0.997126,0.994572,0.990788,0.987002,0.983239,0.980242,0.979255,0.978901,0.978783,0.978867,0.978329,0.978537,0.978112,0.978093,0.97825,0.977862,0.978036,0.977764,0.977619,0.978147,0.978107,0.978295,0.978324,0.97822,0.977989,0.977845,0.978194,0.977856,0.97828,0.978635,0.978571,0.978361,0.978184,0.978907,0.979009,0.979972,0.981239,0.984629,0.988377,0.992146,0.996197,0.998904,0.999944,1.000153,1.000064,0.999884,1.00004,1.000049,0.999831,1.000032,1.000013,0.999569,0.999951,0.999767,0.999999,0.99987,1.000093,0.999965,0.99993,0.999799,0.999796,1.000096,1.000345,1.000187,0.999878,1.000202,0.999939,0.999995,1.000323,1.000332,0.999928,1.000046,1.000275,0.999905,0.999529],"bin_e":[3e-05,5.6e-05,0.000205,4.7e-05,7.5e-05,3e-05,0.000117,9.8e-05,0.00015,0.00013,8.6e-05,0.000103,0.000321,3.8e-05,5.2e-05,0.000192,2.4e-05,0.000129,7.4e-05,7.3e-05,0.000152,0.000137,4.9e-05,0.000131,0.000244,0.000166,6.2e-05,0.000249,0.000195,0.000158,4.7e-05,0.000245,7.8e-05,0.000422,0.000117,0.000294,0.000145,8.8e-05,8.6e-05,0.000218,0.000325,0.000569,0.000616,0.00049,0.000426,0.000226,0.00011,0.000166,0.000173,0.000106,8.7e-05,0.000144,1.7e-05,0.000291,0.000156,0.000289,4.2e-05,6.6e-05,0.000179,7e-05,0.000127,0.000135,6.9e-05,9e-05,0.000276,0.000268,0.000171,0.00028,6.3e-05,2.2e-05,3.4e-05,0.000192,0.000365,9.8e-05,0.000134,7.5e-05,0.00037,0.000656,0.000707,0.000548,0.000644,0.000385,0.000159,0.000105,0.000132,5.8e-05,4.4e-05,4.1e-05,0.000148,0.000259,0.000145,2.8e-05,8e-05,0.000184,0.000108,0.000293,0.000114,0.000168,0.000168,6e-06,6.2e-05,0.000132,6.5e-05,5.4e-05,9.3e-05,0.000128,0.000112,6.6e-05,8.8e-05,0.000289,0.000235,0.000131,0.000142,0.00015,0.000149],"raw_f":[1.000373,1.000155,1.000196,1.000409,1.000323,1.000069,1.000458,1.000341,1.000512,1.000447,1.000314,1.000739,1.000211,1.000419,1.000672,1.000242,1.000299,1.000044,1.000102,1.000387,0.999914,1.00041,1.000182,1.000248,1.000099,0.999978,0.999966,1.000255,0.999855,1.000186,1.00014,1.000342,1.000095,0.99992,0.999868,0.999819,1.00041,1.000386,1.000217,0.999782,0.997189,0.994632,0.990843,0.987053,0.983285,0.980285,0.979294,0.978937,0.978816,0.978898,0.978357,0.978562,0.978136,0.978115,0.97827,0.977881,0.978054,0.977781,0.977635,0.978163,0.978123,0.978311,0.97834,0.978237,0.978006,0.977862,0.978213,0.977875,0.978302,0.978658,0.978595,0.978388,0.978213,0.978939,0.979044,0.980009,0.98128,0.984673,0.988426,0.992199,0.996254,0.998966,1.00001,1.000224,1.00014,0.999966,1.000127,1.000142,0.99993,1.000137,1.000125,0.999688,1.000076,0.9999,1.000139,1.000018,1.000249,1.000128,1.000101,0.999977,0.999982,1.000291,1.000549,1.0004,1.000101,1.000435,1.000182,1.000248,1.000587,1.000607,1.000214,1.000342,1.000583,1.000225,0.99986],"mod_t":[-4.0,-3.975,-3.95,-3.925,-3.9,-3.875,-3.85,-3.825,-3.8,-3.775,-3.75,-3.725,-3.7,-3.675,-3.65,-3.625,-3.6,-3.575,-3.55,-3.525,-3.5,-3.475,-3.45,-3.425,-3.4,-3.375,-3.35,-3.325,-3.3,-3.275,-3.25,-3.225,-3.2,-3.175,-3.15,-3.125,-3.1,-3.075,-3.05,-3.025,-3.0,-2.975,-2.95,-2.925,-2.9,-2.875,-2.85,-2.825,-2.8,-2.775,-2.75,-2.725,-2.7,-2.675,-2.65,-2.625,-2.6,-2.575,-2.55,-2.525,-2.5,-2.475,-2.45,-2.425,-2.4,-2.375,-2.35,-2.325,-2.3,-2.275,-2.25,-2.225,-2.2,-2.175,-2.15,-2.125,-2.1,-2.075,-2.05,-2.025,-2.0,-1.975,-1.95,-1.925,-1.9,-1.875,-1.85,-1.825,-1.8,-1.775,-1.75,-1.725,-1.7,-1.675,-1.65,-1.625,-1.6,-1.575,-1.55,-1.525,-1.5,-1.475,-1.45,-1.425,-1.4,-1.375,-1.35,-1.325,-1.3,-1.275,-1.25,-1.225,-1.2,-1.175,-1.15,-1.125,-1.1,-1.075,-1.05,-1.025,-1.0,-0.975,-0.95,-0.925,-0.9,-0.875,-0.85,-0.825,-0.8,-0.775,-0.75,-0.725,-0.7,-0.675,-0.65,-0.625,-0.6,-0.575,-0.55,-0.525,-0.5,-0.475,-0.45,-0.425,-0.4,-0.375,-0.35,-0.325,-0.3,-0.275,-0.25,-0.225,-0.2,-0.175,-0.15,-0.125,-0.1,-0.075,-0.05,-0.025,0.0,0.025,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.225,0.25,0.275,0.3,0.325,0.35,0.375,0.4,0.425,0.45,0.475,0.5,0.525,0.55,0.575,0.6,0.625,0.65,0.675,0.7,0.725,0.75,0.775,0.8,0.825,0.85,0.875,0.9,0.925,0.95,0.975,1.0,1.025,1.05,1.075,1.1,1.125,1.15,1.175,1.2,1.225,1.25,1.275,1.3,1.325,1.35,1.375,1.4,1.425,1.45,1.475,1.5,1.525,1.55,1.575,1.6,1.625,1.65,1.675,1.7,1.725,1.75,1.775,1.8,1.825,1.85,1.875,1.9,1.925,1.95,1.975,2.0,2.025,2.05,2.075,2.1,2.125,2.15,2.175,2.2,2.225,2.25,2.275,2.3,2.325,2.35,2.375,2.4,2.425,2.45,2.475,2.5,2.525,2.55,2.575,2.6,2.625,2.65,2.675,2.7,2.725,2.75,2.775,2.8,2.825,2.85,2.875,2.9,2.925,2.95,2.975,3.0,3.025,3.05,3.075,3.1,3.125,3.15,3.175,3.2,3.225,3.25,3.275,3.3,3.325,3.35,3.375,3.4,3.425,3.45,3.475,3.5,3.525,3.55,3.575,3.6,3.625,3.65,3.675,3.7,3.725,3.75,3.775,3.8,3.825,3.85,3.875,3.9,3.925,3.95,3.975,4.0],"mod_f":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.999905,0.999342,0.998511,0.997506,0.996365,0.995113,0.993784,0.992395,0.990965,0.989512,0.988054,0.986611,0.985201,0.983847,0.982577,0.981419,0.980416,0.979652,0.979351,0.979237,0.979139,0.97905,0.978967,0.978892,0.97882,0.978754,0.978695,0.978637,0.978582,0.978532,0.978485,0.978442,0.978401,0.978363,0.978325,0.978292,0.978258,0.978229,0.978199,0.978175,0.978147,0.978125,0.978103,0.978083,0.978065,0.978048,0.978034,0.978019,0.978008,0.977995,0.977988,0.977977,0.977972,0.977964,0.97796,0.977957,0.977957,0.977956,0.977957,0.977957,0.97796,0.977964,0.977972,0.977977,0.977988,0.977995,0.978008,0.978019,0.978034,0.978048,0.978065,0.978083,0.978103,0.978125,0.978147,0.978175,0.978199,0.978229,0.978258,0.978292,0.978325,0.978363,0.978401,0.978442,0.978485,0.978532,0.978582,0.978637,0.978695,0.978754,0.97882,0.978892,0.978967,0.97905,0.979139,0.979237,0.979351,0.979652,0.980416,0.981419,0.982577,0.983847,0.985201,0.986611,0.988054,0.989512,0.990965,0.992395,0.993784,0.995113,0.996365,0.997506,0.998511,0.999342,0.999905,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0]},{"name":"NIRISS SOSS","wl":"0.85\u20132.8 \u00b5m","file":"jw01366-o001_t001_niriss_clear-gr700xd-substrip256_whtlt.ecsv","epoch":4,"t0":59787.05659886538,"t0e":3.34845886519076e-05,"rp":0.14431421238111738,"rpe":0.00023817676556885548,"aR":11.55729394451363,"aRe":0.025901301812350567,"b":0.417282453559886,"be":0.0020753252560206602,"u1":0.03614126696881748,"u2":0.39018673978563007,"rho":1.7757608486353433,"rhoe":0.011939352887486498,"sig_ppm":167.15653212447583,"beta":1.6982402070270233,"npts":504,"step_hr":null,"step_frac":null,"bin_t":[-4.0318,-3.9631,-3.8945,-3.8258,-3.7648,-3.6961,-3.6275,-3.5664,-3.4978,-3.4291,-3.3605,-3.2918,-3.2308,-3.1621,-3.0935,-3.0324,-2.9638,-2.8951,-2.8265,-2.7578,-2.6968,-2.6281,-2.5595,-2.4984,-2.4298,-2.3611,-2.3001,-2.2314,-2.1628,-2.0941,-2.0255,-1.9644,-1.8958,-1.8271,-1.7661,-1.6974,-1.6288,-1.5601,-1.4915,-1.4304,-1.3618,-1.2931,-1.2321,-1.1634,-1.0948,-1.0337,-0.9651,-0.8964,-0.8278,-0.7591,-0.6981,-0.6294,-0.5608,-0.4997,-0.4311,-0.3624,-0.2938,-0.2251,-0.1641,-0.0954,-0.0268,0.0343,0.1029,0.1716,0.2402,0.3089,0.3699,0.4386,0.5072,0.5683,0.6369,0.7056,0.7666,0.8353,0.9039,0.9726,1.0412,1.1023,1.1709,1.2396,1.3006,1.3693,1.4379,1.5066,1.5752,1.6363,1.7049,1.7736,1.8346,1.9033,1.9719,2.0329,2.1016,2.1703,2.2389,2.3076,2.3686,2.4373,2.5059,2.5669,2.6356,2.7043,2.7729,2.8416,2.9026,2.9713,3.0399,3.1009,3.1696,3.2383,3.3069,3.3756,3.4366,3.5053,3.5739],"bin_f":[1.000068,1.000088,1.000032,1.000158,0.999977,1.000044,1.00015,1.000025,0.999969,0.999978,1.000098,1.000038,0.999947,1.000033,0.999922,0.999952,0.999876,1.000048,1.000065,0.999988,0.999829,1.000023,0.999827,0.999934,1.000063,1.000026,0.999962,0.999946,1.000174,0.999997,0.999956,1.000007,0.999904,1.000121,0.999967,0.999804,1.000004,0.999991,1.000081,0.999799,0.998343,0.995185,0.991861,0.988279,0.984251,0.981489,0.979659,0.979096,0.978683,0.978385,0.978226,0.977924,0.977657,0.977666,0.977914,0.977831,0.977675,0.977686,0.97744,0.977692,0.977675,0.977602,0.977548,0.977519,0.97763,0.977733,0.97779,0.977951,0.97809,0.978143,0.978345,0.978497,0.97873,0.978997,0.979411,0.979976,0.981653,0.984698,0.988398,0.992374,0.995726,0.998562,1.000237,1.000436,1.000137,0.999889,0.999908,1.000025,1.000022,0.99996,1.000001,0.999931,1.000108,1.000021,1.000015,0.999938,0.999948,1.000004,0.999924,0.999953,0.999958,0.999956,1.000078,1.000175,0.999992,0.999861,0.999957,0.999853,0.999965,0.999932,1.00005,0.99987,0.999983,1.000029,0.999853],"bin_e":[2.5e-05,5.5e-05,5.8e-05,4.4e-05,7.7e-05,9e-05,7.2e-05,7.2e-05,5.4e-05,3.6e-05,7.6e-05,4.3e-05,7.9e-05,4.9e-05,7.2e-05,4.3e-05,5.4e-05,3e-05,5.4e-05,3.2e-05,4.5e-05,3.9e-05,1.8e-05,4e-05,2.2e-05,3.9e-05,7.1e-05,5.9e-05,3.5e-05,7e-05,7.1e-05,1.2e-05,2.8e-05,2.9e-05,9.9e-05,3.8e-05,2.9e-05,4.9e-05,6e-05,0.000109,0.000338,0.000385,0.000485,0.000542,0.000422,0.000349,0.000192,6.8e-05,5.4e-05,6.7e-05,4.1e-05,3.8e-05,6.5e-05,7.9e-05,5.6e-05,6e-05,3.9e-05,5.3e-05,4.3e-05,4.2e-05,5.7e-05,7e-05,6.8e-05,4.8e-05,4.4e-05,4.5e-05,0.0001,2.7e-05,4.2e-05,5.9e-05,5.4e-05,3.7e-05,9.3e-05,7.3e-05,9.3e-05,0.00014,0.000384,0.00045,0.000558,0.000457,0.000437,0.000346,8.8e-05,2.8e-05,6.7e-05,3.3e-05,3.7e-05,4.7e-05,8.3e-05,7.9e-05,4.1e-05,9.4e-05,4.4e-05,3.8e-05,4.8e-05,1.2e-05,3e-05,2.9e-05,8.9e-05,7.8e-05,5.2e-05,2.4e-05,7.6e-05,5.5e-05,6.4e-05,3.5e-05,7.9e-05,6.5e-05,3.5e-05,5.2e-05,5.4e-05,3.5e-05,1.6e-05,0.000106,8.5e-05],"raw_f":[1.000101,1.000122,1.000069,1.000197,1.000017,1.000085,1.000193,1.00007,1.000016,1.000026,1.000148,1.00009,1.0,1.000088,0.999979,1.000011,0.999936,1.000109,1.000129,1.000053,0.999896,1.000091,0.999897,1.000006,1.000137,1.0001,1.000038,1.000024,1.000253,1.000078,1.000039,1.000091,0.99999,1.000209,1.000056,0.999894,1.000096,1.000085,1.000176,0.999896,0.998441,0.995284,0.991961,0.98838,0.984353,0.981593,0.979763,0.979202,0.978791,0.978494,0.978336,0.978036,0.97777,0.97778,0.978029,0.977948,0.977793,0.977805,0.977561,0.977814,0.977799,0.977727,0.977674,0.977646,0.977759,0.977863,0.977921,0.978084,0.978224,0.978278,0.978482,0.978635,0.978869,0.979137,0.979552,0.980119,0.981797,0.984844,0.988546,0.992524,0.995877,0.998715,1.000392,1.000592,1.000294,1.000047,1.000067,1.000185,1.000183,1.000123,1.000165,1.000095,1.000273,1.000188,1.000183,1.000107,1.000119,1.000176,1.000097,1.000126,1.000132,1.000132,1.000255,1.000353,1.000171,1.000041,1.000138,1.000034,1.000148,1.000116,1.000235,1.000056,1.000169,1.000217,1.000042],"mod_t":[-4.0,-3.975,-3.95,-3.925,-3.9,-3.875,-3.85,-3.825,-3.8,-3.775,-3.75,-3.725,-3.7,-3.675,-3.65,-3.625,-3.6,-3.575,-3.55,-3.525,-3.5,-3.475,-3.45,-3.425,-3.4,-3.375,-3.35,-3.325,-3.3,-3.275,-3.25,-3.225,-3.2,-3.175,-3.15,-3.125,-3.1,-3.075,-3.05,-3.025,-3.0,-2.975,-2.95,-2.925,-2.9,-2.875,-2.85,-2.825,-2.8,-2.775,-2.75,-2.725,-2.7,-2.675,-2.65,-2.625,-2.6,-2.575,-2.55,-2.525,-2.5,-2.475,-2.45,-2.425,-2.4,-2.375,-2.35,-2.325,-2.3,-2.275,-2.25,-2.225,-2.2,-2.175,-2.15,-2.125,-2.1,-2.075,-2.05,-2.025,-2.0,-1.975,-1.95,-1.925,-1.9,-1.875,-1.85,-1.825,-1.8,-1.775,-1.75,-1.725,-1.7,-1.675,-1.65,-1.625,-1.6,-1.575,-1.55,-1.525,-1.5,-1.475,-1.45,-1.425,-1.4,-1.375,-1.35,-1.325,-1.3,-1.275,-1.25,-1.225,-1.2,-1.175,-1.15,-1.125,-1.1,-1.075,-1.05,-1.025,-1.0,-0.975,-0.95,-0.925,-0.9,-0.875,-0.85,-0.825,-0.8,-0.775,-0.75,-0.725,-0.7,-0.675,-0.65,-0.625,-0.6,-0.575,-0.55,-0.525,-0.5,-0.475,-0.45,-0.425,-0.4,-0.375,-0.35,-0.325,-0.3,-0.275,-0.25,-0.225,-0.2,-0.175,-0.15,-0.125,-0.1,-0.075,-0.05,-0.025,0.0,0.025,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.225,0.25,0.275,0.3,0.325,0.35,0.375,0.4,0.425,0.45,0.475,0.5,0.525,0.55,0.575,0.6,0.625,0.65,0.675,0.7,0.725,0.75,0.775,0.8,0.825,0.85,0.875,0.9,0.925,0.95,0.975,1.0,1.025,1.05,1.075,1.1,1.125,1.15,1.175,1.2,1.225,1.25,1.275,1.3,1.325,1.35,1.375,1.4,1.425,1.45,1.475,1.5,1.525,1.55,1.575,1.6,1.625,1.65,1.675,1.7,1.725,1.75,1.775,1.8,1.825,1.85,1.875,1.9,1.925,1.95,1.975,2.0,2.025,2.05,2.075,2.1,2.125,2.15,2.175,2.2,2.225,2.25,2.275,2.3,2.325,2.35,2.375,2.4,2.425,2.45,2.475,2.5,2.525,2.55,2.575,2.6,2.625,2.65,2.675,2.7,2.725,2.75,2.775,2.8,2.825,2.85,2.875,2.9,2.925,2.95,2.975,3.0,3.025,3.05,3.075,3.1,3.125,3.15,3.175,3.2,3.225,3.25,3.275,3.3,3.325,3.35,3.375,3.4,3.425,3.45,3.475,3.5,3.525,3.55,3.575,3.6,3.625,3.65,3.675,3.7,3.725,3.75,3.775,3.8,3.825,3.85,3.875,3.9,3.925,3.95,3.975,4.0],"mod_f":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.999963,0.999525,0.998817,0.997917,0.996866,0.995688,0.994412,0.993061,0.99165,0.990206,0.988739,0.987279,0.985846,0.984457,0.983152,0.981967,0.980959,0.980281,0.979963,0.9797,0.979475,0.979283,0.979106,0.978954,0.978815,0.978694,0.978587,0.978488,0.978394,0.978311,0.978242,0.97817,0.97811,0.978055,0.978005,0.977968,0.97792,0.977882,0.977851,0.977818,0.977793,0.977766,0.977745,0.977724,0.977712,0.97769,0.977681,0.977661,0.977652,0.97764,0.977633,0.977625,0.977626,0.977617,0.977613,0.97761,0.977608,0.977608,0.977608,0.97761,0.977613,0.977617,0.977626,0.977625,0.977633,0.97764,0.977652,0.977661,0.977681,0.97769,0.977712,0.977724,0.977745,0.977766,0.977793,0.977818,0.977851,0.977882,0.97792,0.977968,0.978005,0.978055,0.97811,0.97817,0.978242,0.978311,0.978394,0.978488,0.978587,0.978694,0.978815,0.978954,0.979106,0.979283,0.979475,0.9797,0.979963,0.980281,0.980959,0.981967,0.983152,0.984457,0.985846,0.987279,0.988739,0.990206,0.99165,0.993061,0.994412,0.995688,0.996866,0.997917,0.998817,0.999525,0.999963,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0]},{"name":"NIRSpec G395H","wl":"3.8\u20135.2 \u00b5m (NRS2)","file":"jw01366-o003_t001_nirspec_f290lp-g395h-s1600a1-sub2048_whtlt.ecsv","epoch":5,"t0":59791.11215288358,"t0e":3.31193774992306e-05,"rp":0.14628076140608734,"rpe":0.0001670618215266727,"aR":11.44651821317907,"aRe":0.012569424317496443,"b":0.4364386790608516,"be":0.0021187013448498446,"u1":0.036199814672558527,"u2":0.1745655926367012,"rho":1.7251871320158971,"rhoe":0.005683809750840795,"sig_ppm":210.1547364584308,"beta":1.1610438265175136,"npts":431,"step_hr":0.18682681233622134,"step_frac":-0.003055868745276919,"bin_t":[-4.0569,-3.9857,-3.9146,-3.8523,-3.79,-3.7188,-3.6477,-3.5854,-3.5231,-3.4519,-3.3808,-3.3185,-3.2562,-3.1939,-3.1138,-3.0516,-2.9893,-2.9181,-2.844,-2.7847,-2.7224,-2.6512,-2.58,-2.5178,-2.4555,-2.3932,-2.3131,-2.2509,-2.1886,-2.1174,-2.0462,-1.984,-1.9217,-1.8505,-1.7793,-1.7171,-1.6548,-1.5836,-1.5124,-1.4502,-1.3879,-1.3167,-1.2455,-1.1833,-1.121,-1.0498,-0.9786,-0.9164,-0.8541,-0.7829,-0.7117,-0.6495,-0.5872,-0.516,-0.4448,-0.3826,-0.3203,-0.2491,-0.1779,-0.1157,-0.0534,0.0178,0.089,0.1512,0.2135,0.2847,0.3529,0.4181,0.4804,0.5516,0.6228,0.685,0.7473,0.8185,0.8897,0.9519,1.0142,1.0854,1.1477,1.2099,1.2811,1.3523,1.4146,1.4768,1.548,1.6192,1.6815,1.7437,1.8149,1.8861,1.9484,2.0107,2.0818,2.153,2.2153,2.2776,2.3487,2.4199,2.4822,2.5445,2.6156,2.6868,2.7491,2.8114,2.8825,2.9537,3.016,3.0783,3.1494,3.2206,3.2829,3.3452,3.4163,3.4875,3.5498,3.6121],"bin_f":[1.000007,1.000065,1.000056,1.000131,1.000158,0.999949,0.999969,1.000063,1.000154,1.000149,1.000077,0.99999,0.999841,0.999825,0.999882,0.999821,0.999968,1.000079,1.000088,0.999948,0.999917,0.999903,0.999825,0.999825,1.000034,0.999944,0.999737,0.999935,1.000003,0.999919,0.999861,0.999898,0.999995,1.000013,1.000176,1.000271,1.000135,1.000101,1.000146,1.000021,0.998711,0.995782,0.991931,0.988249,0.984586,0.980887,0.978982,0.978695,0.978524,0.978485,0.978366,0.978191,0.978199,0.97797,0.97797,0.977776,0.97789,0.977934,0.977915,0.977733,0.977829,0.977712,0.97788,0.977749,0.977969,0.977785,0.977791,0.977986,0.97787,0.977994,0.97797,0.978188,0.97833,0.978495,0.978686,0.979043,0.979732,0.98278,0.98588,0.98982,0.993961,0.997434,0.999181,0.999994,0.999933,1.000004,1.000159,1.000158,1.000062,1.000161,1.000011,1.000094,0.999935,1.000158,0.9999,0.999999,1.000004,1.000016,1.000033,0.999957,0.999902,0.999874,1.000106,1.000023,0.999795,1.000061,0.999995,0.999969,0.999946,0.999941,1.000085,1.000163,1.000134,0.999995,0.999785,0.999969],"bin_e":[8.6e-05,0.000125,0.000138,0.000101,3.6e-05,7e-05,0.000106,7e-06,9.8e-05,9.6e-05,7.2e-05,5e-05,9e-05,0.000119,5e-05,3.9e-05,7.8e-05,7.1e-05,9.1e-05,4.7e-05,8.7e-05,0.000132,9.9e-05,5.1e-05,3.6e-05,0.000107,0.000103,3.3e-05,3.3e-05,6.4e-05,7.6e-05,0.000129,7.2e-05,8.9e-05,0.000111,3e-06,5.1e-05,5.6e-05,4.4e-05,0.000123,0.000363,0.000575,0.000535,0.000466,0.00056,0.000464,0.000115,5.8e-05,9.4e-05,8.3e-05,7.6e-05,6.1e-05,5.9e-05,0.000127,9e-05,0.000158,8.2e-05,4.2e-05,5e-05,9.8e-05,7.5e-05,0.000129,8.8e-05,9e-06,0.000254,7.9e-05,0.000107,5.2e-05,9.3e-05,6.5e-05,0.000128,3.3e-05,7.5e-05,2.5e-05,0.000105,0.000124,0.00035,0.000543,0.000431,0.000606,0.000597,0.0005,0.000199,0.000133,0.000108,3.7e-05,0.000105,8.8e-05,9.3e-05,9.8e-05,0.000125,0.00019,6.2e-05,0.000104,8.7e-05,0.0001,0.000102,9.5e-05,7.3e-05,0.000161,9.9e-05,6.1e-05,5.5e-05,9.6e-05,8.9e-05,5.1e-05,5.7e-05,8.8e-05,8.6e-05,0.000128,5.9e-05,0.000129,7.5e-05,9e-05,4.6e-05,6.8e-05],"raw_f":[1.002603,1.002665,1.00266,1.002739,1.00277,1.002565,1.002589,1.002687,1.002782,1.002781,1.002713,1.00263,1.002484,1.002472,1.002534,1.002476,1.002628,1.002743,1.002757,1.002621,1.002592,1.002584,1.002509,1.002513,1.002726,1.00264,1.002438,1.00264,1.002712,1.002632,1.002578,1.002619,1.002721,1.002743,1.00291,1.00301,1.002877,1.002847,1.002897,1.002775,1.001465,0.998533,0.994676,0.990988,0.987318,0.983614,0.981708,0.981424,0.981256,0.981221,0.981107,0.980934,0.980947,0.980722,0.980726,0.980535,0.980654,0.980702,0.980688,0.980509,0.980609,0.980496,0.980669,0.980542,0.978518,0.97759,0.9776,0.977799,0.977687,0.977816,0.977796,0.978018,0.978164,0.978334,0.978529,0.97889,0.979582,0.982635,0.985738,0.989682,0.993827,0.997304,0.999055,0.999872,0.999816,0.999892,1.000051,1.000054,0.999963,1.000067,0.99992,1.000008,0.999853,1.000082,0.999827,0.999931,0.999941,0.999957,0.999978,0.999906,0.999856,0.999833,1.00007,0.99999,0.999767,1.000038,0.999977,0.999954,0.999936,0.999936,1.000084,1.000167,1.000142,1.000009,0.999803,0.999991],"mod_t":[-4.0,-3.975,-3.95,-3.925,-3.9,-3.875,-3.85,-3.825,-3.8,-3.775,-3.75,-3.725,-3.7,-3.675,-3.65,-3.625,-3.6,-3.575,-3.55,-3.525,-3.5,-3.475,-3.45,-3.425,-3.4,-3.375,-3.35,-3.325,-3.3,-3.275,-3.25,-3.225,-3.2,-3.175,-3.15,-3.125,-3.1,-3.075,-3.05,-3.025,-3.0,-2.975,-2.95,-2.925,-2.9,-2.875,-2.85,-2.825,-2.8,-2.775,-2.75,-2.725,-2.7,-2.675,-2.65,-2.625,-2.6,-2.575,-2.55,-2.525,-2.5,-2.475,-2.45,-2.425,-2.4,-2.375,-2.35,-2.325,-2.3,-2.275,-2.25,-2.225,-2.2,-2.175,-2.15,-2.125,-2.1,-2.075,-2.05,-2.025,-2.0,-1.975,-1.95,-1.925,-1.9,-1.875,-1.85,-1.825,-1.8,-1.775,-1.75,-1.725,-1.7,-1.675,-1.65,-1.625,-1.6,-1.575,-1.55,-1.525,-1.5,-1.475,-1.45,-1.425,-1.4,-1.375,-1.35,-1.325,-1.3,-1.275,-1.25,-1.225,-1.2,-1.175,-1.15,-1.125,-1.1,-1.075,-1.05,-1.025,-1.0,-0.975,-0.95,-0.925,-0.9,-0.875,-0.85,-0.825,-0.8,-0.775,-0.75,-0.725,-0.7,-0.675,-0.65,-0.625,-0.6,-0.575,-0.55,-0.525,-0.5,-0.475,-0.45,-0.425,-0.4,-0.375,-0.35,-0.325,-0.3,-0.275,-0.25,-0.225,-0.2,-0.175,-0.15,-0.125,-0.1,-0.075,-0.05,-0.025,0.0,0.025,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.225,0.25,0.275,0.3,0.325,0.35,0.375,0.4,0.425,0.45,0.475,0.5,0.525,0.55,0.575,0.6,0.625,0.65,0.675,0.7,0.725,0.75,0.775,0.8,0.825,0.85,0.875,0.9,0.925,0.95,0.975,1.0,1.025,1.05,1.075,1.1,1.125,1.15,1.175,1.2,1.225,1.25,1.275,1.3,1.325,1.35,1.375,1.4,1.425,1.45,1.475,1.5,1.525,1.55,1.575,1.6,1.625,1.65,1.675,1.7,1.725,1.75,1.775,1.8,1.825,1.85,1.875,1.9,1.925,1.95,1.975,2.0,2.025,2.05,2.075,2.1,2.125,2.15,2.175,2.2,2.225,2.25,2.275,2.3,2.325,2.35,2.375,2.4,2.425,2.45,2.475,2.5,2.525,2.55,2.575,2.6,2.625,2.65,2.675,2.7,2.725,2.75,2.775,2.8,2.825,2.85,2.875,2.9,2.925,2.95,2.975,3.0,3.025,3.05,3.075,3.1,3.125,3.15,3.175,3.2,3.225,3.25,3.275,3.3,3.325,3.35,3.375,3.4,3.425,3.45,3.475,3.5,3.525,3.55,3.575,3.6,3.625,3.65,3.675,3.7,3.725,3.75,3.775,3.8,3.825,3.85,3.875,3.9,3.925,3.95,3.975,4.0],"mod_f":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.999857,0.999258,0.998401,0.99737,0.996195,0.994917,0.993553,0.992129,0.990664,0.989177,0.987682,0.986205,0.984767,0.983391,0.982104,0.980943,0.979963,0.97926,0.979054,0.978924,0.97881,0.978711,0.978628,0.978549,0.978478,0.978416,0.978359,0.978304,0.978262,0.978214,0.978175,0.97814,0.978107,0.978082,0.97805,0.978025,0.978002,0.977983,0.977962,0.977945,0.977929,0.977918,0.977905,0.97789,0.977883,0.977873,0.97786,0.977853,0.977848,0.977842,0.977835,0.977831,0.977826,0.977824,0.977821,0.977823,0.977823,0.977818,0.977823,0.977823,0.977821,0.977824,0.977826,0.977831,0.977835,0.977842,0.977848,0.977853,0.97786,0.977873,0.977883,0.97789,0.977905,0.977918,0.977929,0.977945,0.977962,0.977983,0.978002,0.978025,0.97805,0.978082,0.978107,0.97814,0.978175,0.978214,0.978262,0.978304,0.978359,0.978416,0.978478,0.978549,0.978628,0.978711,0.97881,0.978924,0.979054,0.97926,0.979963,0.980943,0.982104,0.983391,0.984767,0.986205,0.987682,0.989177,0.990664,0.992129,0.993553,0.994917,0.996195,0.99737,0.998401,0.999258,0.999857,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0]}]},"survey":[{"pl":"WASP-63 b","P":4.37808,"aR":6.59,"aRe":0.3,"M":1.28,"Me":0.42,"R":1.86,"Re":0.19,"rho_t":0.2825,"rho_te":0.0386,"rho_s":0.2804,"rho_se":0.1259,"ecc":0.0,"ref_aR":"Stassun et al. 2017","url_aR":"https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract","ref_M":"Stassun et al. 2017","url_M":"https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract","ref_R":"Stassun et al. 2017","url_R":"https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract","same":true,"jwst":["2113","5924"],"z":0.02},{"pl":"WASP-76 b","P":1.80988198,"aR":4.08,"aRe":0.04,"M":1.458,"Me":0.021,"R":1.756,"Re":0.071,"rho_t":0.3922,"rho_te":0.0115,"rho_s":0.3796,"rho_se":0.0464,"ecc":0.0,"ref_aR":"Ehrenreich et al. 2020","url_aR":"https://ui.adsabs.harvard.edu/abs/2020Natur.580..597E/abstract","ref_M":"Ehrenreich et al. 2020","url_M":"https://ui.adsabs.harvard.edu/abs/2020Natur.580..597E/abstract","ref_R":"Ehrenreich et al. 2020","url_R":"https://ui.adsabs.harvard.edu/abs/2020Natur.580..597E/abstract","same":true,"jwst":["5268","5924","6045"],"z":0.26},{"pl":"WASP-15 b","P":3.7521,"aR":7.29,"aRe":0.38,"M":1.18,"Me":0.93,"R":1.48,"Re":0.38,"rho_t":0.5206,"rho_te":0.0814,"rho_s":0.5132,"rho_se":0.5655,"ecc":0.0,"ref_aR":"Stassun et al. 2017","url_aR":"https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract","ref_M":"Stassun et al. 2017","url_M":"https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract","ref_R":"Stassun et al. 2017","url_R":"https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract","same":true,"jwst":["3838"],"z":0.01},{"pl":"WASP-127 b","P":4.17806203,"aR":7.81,"aRe":0.1,"M":0.95,"Me":0.02,"R":1.333,"Re":0.027,"rho_t":0.5163,"rho_te":0.0198,"rho_s":0.5655,"rho_se":0.0364,"ecc":0.0,"ref_aR":"Seidel et al. 2020","url_aR":"https://ui.adsabs.harvard.edu/abs/2020A&A...643A..45S/abstract","ref_M":"Seidel et al. 2020","url_M":"https://ui.adsabs.harvard.edu/abs/2020A&A...643A..45S/abstract","ref_R":"Seidel et al. 2020","url_R":"https://ui.adsabs.harvard.edu/abs/2020A&A...643A..45S/abstract","same":true,"jwst":["1201","2437","9101"],"z":-1.19},{"pl":"WASP-121 b","P":1.27492504,"aR":3.7844,"aRe":0.0069,"M":1.33,"Me":0.019,"R":1.461,"Re":0.005,"rho_t":0.6308,"rho_te":0.0035,"rho_s":0.6013,"rho_se":0.0106,"ecc":0.0085,"ref_aR":"Sing et al. 2024","url_aR":"https://ui.adsabs.harvard.edu/abs/2024AJ....168..231S/abstract","ref_M":"Sing et al. 2024","url_M":"https://ui.adsabs.harvard.edu/abs/2024AJ....168..231S/abstract","ref_R":"Sing et al. 2024","url_R":"https://ui.adsabs.harvard.edu/abs/2024AJ....168..231S/abstract","same":true,"jwst":["1201","1729","2961"],"z":2.64},{"pl":"WASP-94 A b","P":3.95019,"aR":8.44,"aRe":0.84,"M":1.67,"Me":0.64,"R":1.48,"Re":0.12,"rho_t":0.7289,"rho_te":0.2176,"rho_s":0.7263,"rho_se":0.3297,"ecc":0.0,"ref_aR":"Stassun et al. 2017","url_aR":"https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract","ref_M":"Stassun et al. 2017","url_M":"https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract","ref_R":"Stassun et al. 2017","url_R":"https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract","same":true,"jwst":["3154","5924"],"z":0.01},{"pl":"WASP-18 b","P":0.94145223,"aR":3.48,"aRe":0.165,"M":1.294,"Me":0.062,"R":1.319,"Re":0.0615,"rho_t":0.8995,"rho_te":0.1279,"rho_s":0.795,"rho_se":0.1175,"ecc":0.0051,"ref_aR":"Cort\u00e9s-Zuleta et al. 2020","url_aR":"https://ui.adsabs.harvard.edu/abs/2020A&A...636A..98C/abstract","ref_M":"Cort\u00e9s-Zuleta et al. 2020","url_M":"https://ui.adsabs.harvard.edu/abs/2020A&A...636A..98C/abstract","ref_R":"Cort\u00e9s-Zuleta et al. 2020","url_R":"https://ui.adsabs.harvard.edu/abs/2020A&A...636A..98C/abstract","same":true,"jwst":["12564","1366","9243"],"z":0.6},{"pl":"WASP-166 b","P":5.44354,"aR":11.3,"aRe":0.6,"M":1.19,"Me":0.06,"R":1.22,"Re":0.06,"rho_t":0.9211,"rho_te":0.1467,"rho_s":0.9239,"rho_se":0.1441,"ecc":0.0,"ref_aR":"Hellier et al. 2019","url_aR":"https://ui.adsabs.harvard.edu/abs/2019MNRAS.488.3067H/abstract","ref_M":"Hellier et al. 2019","url_M":"https://ui.adsabs.harvard.edu/abs/2019MNRAS.488.3067H/abstract","ref_R":"Hellier et al. 2019","url_R":"https://ui.adsabs.harvard.edu/abs/2019MNRAS.488.3067H/abstract","same":true,"jwst":["2062"],"z":-0.01},{"pl":"WASP-17 b","P":3.73543,"aR":8.97,"aRe":0.62,"M":2.28,"Me":0.99,"R":1.49,"Re":0.19,"rho_t":0.9785,"rho_te":0.2029,"rho_s":0.9717,"rho_se":0.5623,"ecc":0.0,"ref_aR":"Stassun et al. 2017","url_aR":"https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract","ref_M":"Stassun et al. 2017","url_M":"https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract","ref_R":"Stassun et al. 2017","url_R":"https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract","same":true,"jwst":["1353","8309"],"z":0.01},{"pl":"HD 209458 b","P":3.52474859,"aR":8.81,"aRe":0.19,"M":1.23,"Me":0.09,"R":1.19,"Re":0.02,"rho_t":1.0412,"rho_te":0.0674,"rho_s":1.029,"rho_se":0.0914,"ecc":0.0,"ref_aR":"Stassun et al. 2017","url_aR":"https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract","ref_M":"Stassun et al. 2017","url_M":"https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract","ref_R":"Stassun et al. 2017","url_R":"https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract","same":true,"jwst":["1274","2667","9709"],"z":0.11},{"pl":"WASP-96 b","P":3.4252602,"aR":9.255,"aRe":0.019,"M":1.06,"Me":0.09,"R":1.05,"Re":0.05,"rho_t":1.2782,"rho_te":0.0079,"rho_s":1.2909,"rho_se":0.2145,"ecc":0.0,"ref_aR":"Kokori et al. 2023","url_aR":"https://ui.adsabs.harvard.edu/abs/2023ApJS..265....4K/abstract","ref_M":"Hellier et al. 2014","url_M":"https://ui.adsabs.harvard.edu/abs/2014MNRAS.440.1982H/abstract","ref_R":"Hellier et al. 2014","url_R":"https://ui.adsabs.harvard.edu/abs/2014MNRAS.440.1982H/abstract","same":false,"jwst":["2734","4082"],"z":-0.06},{"pl":"WASP-19 b","P":0.78883852,"aR":3.533,"aRe":0.05,"M":0.965,"Me":0.093,"R":1.006,"Re":0.0325,"rho_t":1.3406,"rho_te":0.0569,"rho_s":1.3363,"rho_se":0.1826,"ecc":0.0126,"ref_aR":"Cort\u00e9s-Zuleta et al. 2020","url_aR":"https://ui.adsabs.harvard.edu/abs/2020A&A...636A..98C/abstract","ref_M":"Cort\u00e9s-Zuleta et al. 2020","url_M":"https://ui.adsabs.harvard.edu/abs/2020A&A...636A..98C/abstract","ref_R":"Cort\u00e9s-Zuleta et al. 2020","url_R":"https://ui.adsabs.harvard.edu/abs/2020A&A...636A..98C/abstract","same":true,"jwst":["1274","5924"],"z":0.02},{"pl":"WASP-39 b","P":4.0552941,"aR":11.39,"aRe":0.012,"M":0.913,"Me":0.047,"R":0.939,"Re":0.022,"rho_t":1.6997,"rho_te":0.0054,"rho_s":1.5547,"rho_se":0.1354,"ecc":0.0,"ref_aR":"Carter et al. 2024","url_aR":"https://ui.adsabs.harvard.edu/abs/2024NatAs...8.1008C/abstract","ref_M":"Mancini et al. 2018","url_M":"https://ui.adsabs.harvard.edu/abs/2018A&A...613A..41M/abstract","ref_R":"Mancini et al. 2018","url_R":"https://ui.adsabs.harvard.edu/abs/2018A&A...613A..41M/abstract","same":false,"jwst":["1366","2783","5634","8017"],"z":1.07},{"pl":"LTT 9779 b","P":0.792052,"aR":3.877,"aRe":0.0905,"M":1.02,"Me":0.025,"R":0.949,"Re":0.006,"rho_t":1.7573,"rho_te":0.1231,"rho_s":1.6825,"rho_se":0.0521,"ecc":0.0,"ref_aR":"Jenkins et al. 2020","url_aR":"https://ui.adsabs.harvard.edu/abs/2020NatAs...4.1148J/abstract","ref_M":"Jenkins et al. 2020","url_M":"https://ui.adsabs.harvard.edu/abs/2020NatAs...4.1148J/abstract","ref_R":"Jenkins et al. 2020","url_R":"https://ui.adsabs.harvard.edu/abs/2020NatAs...4.1148J/abstract","same":true,"jwst":["1201","3231"],"z":0.56},{"pl":"WASP-77 A b","P":1.360029395,"aR":5.490086,"aRe":9e-06,"M":0.903,"Me":0.0625,"R":0.91,"Re":0.024,"rho_t":1.6924,"rho_te":0.0,"rho_s":1.6894,"rho_se":0.1776,"ecc":0.01353,"ref_aR":"Noguer et al. 2024","url_aR":"https://ui.adsabs.harvard.edu/abs/2024PASP..136f4401N/abstract","ref_M":"Cort\u00e9s-Zuleta et al. 2020","url_M":"https://ui.adsabs.harvard.edu/abs/2020A&A...636A..98C/abstract","ref_R":"Cort\u00e9s-Zuleta et al. 2020","url_R":"https://ui.adsabs.harvard.edu/abs/2020A&A...636A..98C/abstract","same":false,"jwst":["1274"],"z":0.02},{"pl":"WASP-69 b","P":3.86813881,"aR":12.17,"aRe":0.07,"M":0.83,"Me":0.05,"R":0.801,"Re":0.015,"rho_t":2.2789,"rho_te":0.0393,"rho_s":2.2769,"rho_se":0.1876,"ecc":0.0,"ref_aR":"Allart et al. 2025","url_aR":"https://ui.adsabs.harvard.edu/abs/2025A&A...700A...7A/abstract","ref_M":"Allart et al. 2025","url_M":"https://ui.adsabs.harvard.edu/abs/2025A&A...700A...7A/abstract","ref_R":"Allart et al. 2025","url_R":"https://ui.adsabs.harvard.edu/abs/2025A&A...700A...7A/abstract","same":true,"jwst":["1177","1185","3712","5924"],"z":0.01},{"pl":"HAT-P-26 b","P":4.23452,"aR":13.09,"aRe":1.19,"M":1.12,"Me":0.36,"R":0.87,"Re":0.05,"rho_t":2.3663,"rho_te":0.6454,"rho_s":2.3979,"rho_se":0.8746,"ecc":0.12,"ref_aR":"Stassun et al. 2017","url_aR":"https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract","ref_M":"Stassun et al. 2017","url_M":"https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract","ref_R":"Stassun et al. 2017","url_R":"https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract","same":true,"jwst":["1177","1312"],"z":-0.03},{"pl":"WASP-52 b","P":1.7497798,"aR":7.3801,"aRe":0.10895,"M":0.87,"Me":0.03,"R":0.79,"Re":0.02,"rho_t":2.4836,"rho_te":0.11,"rho_s":2.4877,"rho_se":0.2075,"ecc":0.0,"ref_aR":"Hebrard et al. 2013","url_aR":"https://ui.adsabs.harvard.edu/abs/2013A%26A...549A.134H/abstract","ref_M":"Hebrard et al. 2013","url_M":"https://ui.adsabs.harvard.edu/abs/2013A%26A...549A.134H/abstract","ref_R":"Hebrard et al. 2013","url_R":"https://ui.adsabs.harvard.edu/abs/2013A%26A...549A.134H/abstract","same":true,"jwst":["1201","1224","3969"],"z":-0.02},{"pl":"HD 189733 b","P":2.21857567,"aR":8.84,"aRe":0.27,"M":0.79,"Me":0.08,"R":0.75,"Re":0.01,"rho_t":2.655,"rho_te":0.2433,"rho_s":2.64,"rho_se":0.2874,"ecc":0.0,"ref_aR":"Stassun et al. 2017","url_aR":"https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract","ref_M":"Stassun et al. 2017","url_M":"https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract","ref_R":"Stassun et al. 2017","url_R":"https://ui.adsabs.harvard.edu/abs/2017AJ....153..136S/abstract","same":true,"jwst":["11301","1185","1274","1633","2001","2021"],"z":0.04},{"pl":"HAT-P-18 b","P":5.5080291,"aR":16.52,"aRe":0.06,"M":0.77,"Me":0.027,"R":0.717,"Re":0.026,"rho_t":2.8112,"rho_te":0.0306,"rho_s":2.9451,"rho_se":0.3366,"ecc":0.03,"ref_aR":"Fu et al. 2022","url_aR":"https://ui.adsabs.harvard.edu/abs/2022ApJ...940L..35F/abstract","ref_M":"Esposito et al. 2014","url_M":"https://ui.adsabs.harvard.edu/abs/2014A&A...564L..13E/abstract","ref_R":"Esposito et al. 2014","url_R":"https://ui.adsabs.harvard.edu/abs/2014A&A...564L..13E/abstract","same":false,"jwst":["2734","5844"],"z":-0.4},{"pl":"HAT-P-12 b","P":3.2130598,"aR":11.77,"aRe":0.18,"M":0.733,"Me":0.018,"R":0.701,"Re":0.0145,"rho_t":2.9878,"rho_te":0.1371,"rho_s":3.0,"rho_se":0.2002,"ecc":0.0,"ref_aR":"Hartman et al. 2009","url_aR":"https://ui.adsabs.harvard.edu/abs/2009ApJ...706..785H/abstract","ref_M":"Hartman et al. 2009","url_M":"https://ui.adsabs.harvard.edu/abs/2009ApJ...706..785H/abstract","ref_R":"Hartman et al. 2009","url_R":"https://ui.adsabs.harvard.edu/abs/2009ApJ...706..785H/abstract","same":true,"jwst":["1281","6219"],"z":-0.05},{"pl":"WASP-107 b","P":5.7214875,"aR":18.164,"aRe":0.037,"M":0.683,"Me":0.0165,"R":0.657,"Re":0.016,"rho_t":3.4632,"rho_te":0.0212,"rho_s":3.3954,"rho_se":0.2613,"ecc":0.052,"ref_aR":"Dai & Winn 2017","url_aR":"https://ui.adsabs.harvard.edu/abs/2017AJ....153..205D/abstract","ref_M":"Piaulet et al. 2021","url_M":"https://ui.adsabs.harvard.edu/abs/2021AJ....161...70P/abstract","ref_R":"Mo\u010dnik et al. 2017","url_R":"https://ui.adsabs.harvard.edu/abs/2017MNRAS.469.1622M/abstract","same":false,"jwst":["1185","1201","1224","1280"],"z":0.26},{"pl":"HAT-P-11 b","P":4.888,"aR":16.7184,"aRe":0.0515,"M":0.811,"Me":0.03,"R":0.683,"Re":0.009,"rho_t":3.6998,"rho_te":0.0342,"rho_s":3.5886,"rho_se":0.1943,"ecc":0.251,"ref_aR":"Q1-Q17 DR24 KOI Table","url_aR":"https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_KOI_docs.html","ref_M":"An et al. 2025","url_M":"https://ui.adsabs.harvard.edu/abs/2025AJ....169...22A/abstract","ref_R":"Chachan et al. 2019","url_R":"https://ui.adsabs.harvard.edu/abs/2019AJ....158..244C/abstract","same":false,"jwst":["2950","4105","5924"],"z":0.56},{"pl":"WASP-43 b","P":0.813475,"aR":4.86,"aRe":0.01,"M":0.58,"Me":0.05,"R":0.6,"Re":0.035,"rho_t":3.2815,"rho_te":0.0203,"rho_s":3.7856,"rho_se":0.7385,"ecc":0.0,"ref_aR":"Murphy et al. 2023","url_aR":"https://ui.adsabs.harvard.edu/abs/2023AJ....165..107M/abstract","ref_M":"Hellier et al. 2011","url_M":"https://ui.adsabs.harvard.edu/abs/2011arXiv1104.2823H/abstract","ref_R":"Hellier et al. 2011","url_R":"https://ui.adsabs.harvard.edu/abs/2011arXiv1104.2823H/abstract","same":false,"jwst":["1224","1366"],"z":-0.68},{"pl":"WASP-80 b","P":3.06785234,"aR":12.63,"aRe":0.10500000000000001,"M":0.577,"Me":0.0525,"R":0.586,"Re":0.0175,"rho_t":4.0495,"rho_te":0.101,"rho_s":4.0425,"rho_se":0.5162,"ecc":0.002,"ref_aR":"Triaud et al. 2015","url_aR":"https://ui.adsabs.harvard.edu/abs/2015MNRAS.450.2279T/abstract","ref_M":"Triaud et al. 2015","url_M":"https://ui.adsabs.harvard.edu/abs/2015MNRAS.450.2279T/abstract","ref_R":"Triaud et al. 2015","url_R":"https://ui.adsabs.harvard.edu/abs/2015MNRAS.450.2279T/abstract","same":true,"jwst":["1177","1185","1201","5924"],"z":0.01},{"pl":"GJ 3470 b","P":3.3366496,"aR":13.98,"aRe":0.24000000000000002,"M":0.539,"Me":0.045,"R":0.547,"Re":0.018,"rho_t":4.6426,"rho_te":0.2391,"rho_s":4.6429,"rho_se":0.6003,"ecc":0.017,"ref_aR":"Awiphan et al. 2016","url_aR":"https://ui.adsabs.harvard.edu/abs/2016MNRAS.463.2574A/abstract","ref_M":"Awiphan et al. 2016","url_M":"https://ui.adsabs.harvard.edu/abs/2016MNRAS.463.2574A/abstract","ref_R":"Awiphan et al. 2016","url_R":"https://ui.adsabs.harvard.edu/abs/2016MNRAS.463.2574A/abstract","same":true,"jwst":["1185","1201","4536"],"z":-0.0},{"pl":"TOI-776 b","P":8.24662,"aR":27.87,"aRe":0.995,"M":0.542,"Me":0.0395,"R":0.547,"Re":0.017,"rho_t":6.0217,"rho_te":0.6449,"rho_s":4.6688,"rho_se":0.5525,"ecc":0.052,"ref_aR":"Kokori et al. 2023","url_aR":"https://ui.adsabs.harvard.edu/abs/2023ApJS..265....4K/abstract","ref_M":"Fridlund et al. 2024","url_M":"https://ui.adsabs.harvard.edu/abs/2024A&A...684A..12F/abstract","ref_R":"Fridlund et al. 2024","url_R":"https://ui.adsabs.harvard.edu/abs/2024A&A...684A..12F/abstract","same":false,"jwst":["2512"],"z":1.59},{"pl":"TOI-1231 b","P":24.245586,"aR":58.1,"aRe":2.0,"M":0.485,"Me":0.024,"R":0.476,"Re":0.014499999999999999,"rho_t":6.3113,"rho_te":0.6518,"rho_s":6.3399,"rho_se":0.6589,"ecc":0.087,"ref_aR":"Burt et al. 2021","url_aR":"https://ui.adsabs.harvard.edu/abs/2021AJ....162...87B/abstract","ref_M":"Burt et al. 2021","url_M":"https://ui.adsabs.harvard.edu/abs/2021AJ....162...87B/abstract","ref_R":"Burt et al. 2021","url_R":"https://ui.adsabs.harvard.edu/abs/2021AJ....162...87B/abstract","same":true,"jwst":["3557"],"z":-0.03},{"pl":"K2-18 b","P":32.939623,"aR":83.83,"aRe":9.03,"M":0.359,"Me":0.047,"R":0.411,"Re":0.038,"rho_t":10.2711,"rho_te":3.3192,"rho_s":7.2901,"rho_se":2.236,"ecc":0.2,"ref_aR":"Montet et al. 2015","url_aR":"https://ui.adsabs.harvard.edu/abs/2015ApJ...809...25M/abstract","ref_M":"Sarkis et al. 2018","url_M":"https://ui.adsabs.harvard.edu/abs/2018AJ....155..257S/abstract","ref_R":"Sarkis et al. 2018","url_R":"https://ui.adsabs.harvard.edu/abs/2018AJ....155..257S/abstract","same":false,"jwst":["2372","2722"],"z":0.74},{"pl":"TOI-270 c","P":5.66051,"aR":25.569,"aRe":0.306,"M":0.386,"Me":0.008,"R":0.38,"Re":0.008,"rho_t":9.8693,"rho_te":0.3543,"rho_s":9.9175,"rho_se":0.6592,"ecc":0.0044,"ref_aR":"Kaye et al. 2022","url_aR":"https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.5464K/abstract","ref_M":"Kaye et al. 2022","url_M":"https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.5464K/abstract","ref_R":"Kaye et al. 2022","url_R":"https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.5464K/abstract","same":true,"jwst":["2759","3557","3730","4098"],"z":-0.06},{"pl":"GJ 357 b","P":3.9306,"aR":22.89,"aRe":1.211,"M":0.342,"Me":0.011,"R":0.337,"Re":0.015,"rho_t":14.6851,"rho_te":2.3308,"rho_s":12.598,"rho_se":1.7303,"ecc":null,"ref_aR":"Oddo et al. 2023","url_aR":"https://ui.adsabs.harvard.edu/abs/2023AJ....165..134O/abstract","ref_M":"Oddo et al. 2023","url_M":"https://ui.adsabs.harvard.edu/abs/2023AJ....165..134O/abstract","ref_R":"Oddo et al. 2023","url_R":"https://ui.adsabs.harvard.edu/abs/2023AJ....165..134O/abstract","same":true,"jwst":["1201","2512","3730"],"z":0.72},{"pl":"GJ 486 b","P":1.46712127,"aR":11.38,"aRe":0.11199999999999999,"M":0.312,"Me":0.00695,"R":0.3243,"Re":0.0039,"rho_t":12.9525,"rho_te":0.3824,"rho_s":12.8967,"rho_se":0.5468,"ecc":0.00086,"ref_aR":"Weiner Mansfield et al. 2024","url_aR":"https://ui.adsabs.harvard.edu/abs/2024ApJ...975L..22W/abstract","ref_M":"Weiner Mansfield et al. 2024","url_M":"https://ui.adsabs.harvard.edu/abs/2024ApJ...975L..22W/abstract","ref_R":"Weiner Mansfield et al. 2024","url_R":"https://ui.adsabs.harvard.edu/abs/2024ApJ...975L..22W/abstract","same":true,"jwst":["1743","1981","5866"],"z":0.08},{"pl":"L 98-59 e","P":12.8278,"aR":49.8,"aRe":3.8499999999999996,"M":0.2923,"Me":0.0067,"R":0.3155,"Re":0.0062,"rho_t":14.1985,"rho_te":3.293,"rho_s":13.1219,"rho_se":0.83,"ecc":0.012,"ref_aR":"Demangeon et al. 2021","url_aR":"https://ui.adsabs.harvard.edu/abs/2021A&A...653A..41D/abstract","ref_M":"Cadieux et al. 2025","url_M":"https://ui.adsabs.harvard.edu/abs/2025AJ....170..154C/abstract","ref_R":"Cadieux et al. 2025","url_R":"https://ui.adsabs.harvard.edu/abs/2025AJ....170..154C/abstract","same":false,"jwst":["10498","1201","1224","2512","3730","3942","4098"],"z":0.32},{"pl":"LHS 475 b","P":2.029088,"aR":15.87235,"aRe":0.472,"M":0.262,"Me":null,"R":0.2789,"Re":0.0014,"rho_t":18.373,"rho_te":1.6391,"rho_s":17.0263,"rho_se":null,"ecc":0.0,"ref_aR":"Lustig-Yaeger et al. 2023","url_aR":"https://ui.adsabs.harvard.edu/abs/2023NatAs...7.1317L/abstract","ref_M":"Lustig-Yaeger et al. 2023","url_M":"https://ui.adsabs.harvard.edu/abs/2023NatAs...7.1317L/abstract","ref_R":"Lustig-Yaeger et al. 2023","url_R":"https://ui.adsabs.harvard.edu/abs/2023NatAs...7.1317L/abstract","same":true,"jwst":["1981"],"z":0.82},{"pl":"GJ 1132 b","P":1.62892911,"aR":15.26,"aRe":0.52,"M":0.1945,"Me":0.004699999999999999,"R":0.2211,"Re":0.0075,"rho_t":25.3348,"rho_te":2.5899,"rho_s":25.3698,"rho_se":2.6535,"ecc":0.0118,"ref_aR":"Xue et al. 2024","url_aR":"https://ui.adsabs.harvard.edu/abs/2024ApJ...973L...8X/abstract","ref_M":"Xue et al. 2024","url_M":"https://ui.adsabs.harvard.edu/abs/2024ApJ...973L...8X/abstract","ref_R":"Xue et al. 2024","url_R":"https://ui.adsabs.harvard.edu/abs/2024ApJ...973L...8X/abstract","same":true,"jwst":["1274","1981"],"z":-0.01},{"pl":"GJ 1214 b","P":1.580404531,"aR":14.97,"aRe":0.13,"M":0.182,"Me":0.00415,"R":0.2162,"Re":0.00245,"rho_t":25.4089,"rho_te":0.662,"rho_s":25.3904,"rho_se":1.0394,"ecc":0.0062,"ref_aR":"Mahajan et al. 2024","url_aR":"https://ui.adsabs.harvard.edu/abs/2024ApJ...963L..37M/abstract","ref_M":"Mahajan et al. 2024","url_M":"https://ui.adsabs.harvard.edu/abs/2024ApJ...963L..37M/abstract","ref_R":"Mahajan et al. 2024","url_R":"https://ui.adsabs.harvard.edu/abs/2024ApJ...963L..37M/abstract","same":true,"jwst":["1185","1803"],"z":0.02},{"pl":"LHS 1140 c","P":3.77794,"aR":26.57,"aRe":0.05,"M":0.1844,"Me":0.0045,"R":0.2159,"Re":0.003,"rho_t":24.8612,"rho_te":0.1404,"rho_s":25.8326,"rho_se":1.2478,"ecc":0.05,"ref_aR":"Kokori et al. 2023","url_aR":"https://ui.adsabs.harvard.edu/abs/2023ApJS..265....4K/abstract","ref_M":"Cadieux et al. 2024","url_M":"https://ui.adsabs.harvard.edu/abs/2024ApJ...960L...3C/abstract","ref_R":"Cadieux et al. 2024","url_R":"https://ui.adsabs.harvard.edu/abs/2024ApJ...960L...3C/abstract","same":false,"jwst":["12498","2334","3730","6543","7073"],"z":-0.77},{"pl":"LHS 3844 b","P":0.462929709,"aR":7.122,"aRe":0.07400000000000001,"M":0.151,"Me":0.014,"R":0.189,"Re":0.006,"rho_t":31.8884,"rho_te":0.994,"rho_s":31.5323,"rho_se":4.1911,"ecc":0.0,"ref_aR":"Nagel et al. 2026","url_aR":"https://ui.adsabs.harvard.edu/abs/2026A&A...710A.311N/abstract","ref_M":"Nagel et al. 2026","url_M":"https://ui.adsabs.harvard.edu/abs/2026A&A...710A.311N/abstract","ref_R":"Nagel et al. 2026","url_R":"https://ui.adsabs.harvard.edu/abs/2026A&A...710A.311N/abstract","same":true,"jwst":["1846","4008","7953"],"z":0.08},{"pl":"TRAPPIST-1 f","P":9.20754,"aR":69.543,"aRe":0.41500000000000004,"M":0.0898,"Me":0.0023,"R":0.1192,"Re":0.0013,"rho_t":75.0465,"rho_te":1.3435,"rho_s":74.7501,"rho_se":3.1059,"ecc":0.01007,"ref_aR":"Agol et al. 2021","url_aR":"https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract","ref_M":"Agol et al. 2021","url_M":"https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract","ref_R":"Agol et al. 2021","url_R":"https://ui.adsabs.harvard.edu/abs/2021PSJ.....2....1A/abstract","same":true,"jwst":["1177","1201","12492","1279","1331","1981","2304","2420","2589","3077","5191","6456","9256"],"z":0.09}],"t1":[{"n":"TRAPPIST-1 b","P":1.510826,"a":0.01154,"aR":20.843,"m":1.374,"r":1.116},{"n":"TRAPPIST-1 c","P":2.421937,"a":0.0158,"aR":28.549,"m":1.308,"r":1.097},{"n":"TRAPPIST-1 d","P":4.049219,"a":0.02227,"aR":40.216,"m":0.388,"r":0.788},{"n":"TRAPPIST-1 e","P":6.101013,"a":0.02925,"aR":52.855,"m":0.692,"r":0.92},{"n":"TRAPPIST-1 f","P":9.20754,"a":0.03849,"aR":69.543,"m":1.039,"r":1.045},{"n":"TRAPPIST-1 g","P":12.352446,"a":0.04683,"aR":84.591,"m":1.321,"r":1.129},{"n":"TRAPPIST-1 h","P":18.772866,"a":0.06189,"aR":111.817,"m":0.326,"r":0.755}]};
+const G=6.674e-11, RHO_SUN=1.408;
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function fmt(x,d=2){return Number(x).toFixed(d)}
+const tip=$("#tip");
+function showTip(ev,html){tip.innerHTML=html;tip.style.opacity=1;const x=Math.min(ev.clientX+14,innerWidth-310);tip.style.left=x+"px";tip.style.top=(ev.clientY+14)+"px"}
+function hideTip(){tip.style.opacity=0}
+
+/* ---------- generic chart ---------- */
+function chart(svg,{W,H,m={l:58,r:16,t:16,b:44},x,y,xlog,ylog,xl,yl,xticks,yticks,dark}){
+  svg.innerHTML="";
+  const iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const tx=v=>xlog?Math.log10(v):v, ty=v=>ylog?Math.log10(v):v;
+  const sx=v=>m.l+(tx(v)-tx(x[0]))/(tx(x[1])-tx(x[0]))*iw;
+  const sy=v=>m.t+ih-(ty(v)-ty(y[0]))/(ty(y[1])-ty(y[0]))*ih;
+  const ax=el("g",{class:"axis"},svg);
+  const col=dark?"#2b3954":"var(--rule)", tcol=dark?"#9aa3b5":"var(--ink3)";
+  (xticks||[]).forEach(v=>{el("line",{x1:sx(v),x2:sx(v),y1:m.t,y2:m.t+ih,stroke:col,"stroke-dasharray":"2 3"},ax);const t=el("text",{x:sx(v),y:m.t+ih+16,"text-anchor":"middle",fill:tcol},ax);t.textContent=typeof v==="number"&&xlog?v:v});
+  (yticks||[]).forEach(v=>{el("line",{x1:m.l,x2:m.l+iw,y1:sy(v),y2:sy(v),stroke:col,"stroke-dasharray":"2 3"},ax);const t=el("text",{x:m.l-8,y:sy(v)+4,"text-anchor":"end",fill:tcol},ax);t.textContent=v});
+  el("rect",{x:m.l,y:m.t,width:iw,height:ih,fill:"none",stroke:col},ax);
+  if(xl){const t=el("text",{x:m.l+iw/2,y:H-6,"text-anchor":"middle",fill:tcol,"font-size":12},ax);t.textContent=xl}
+  if(yl){const t=el("text",{x:14,y:m.t+ih/2,"text-anchor":"middle",fill:tcol,"font-size":12,transform:`rotate(-90 14 ${m.t+ih/2})`},ax);t.textContent=yl}
+  const g=el("g",{},svg);
+  return {sx,sy,g,m,iw,ih};
+}
+function ticks(a,b,n){const step=Math.pow(10,Math.floor(Math.log10((b-a)/n)));const err=(b-a)/n/step;const s=step*(err>=5?10:err>=2?5:err>=1.5?2:1);const out=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-12;v+=s)out.push(+v.toFixed(10));return out}
+
+/* ---------- transit model (numerical, quadratic limb darkening) ---------- */
+const NR=260, RG=Array.from({length:NR},(_,i)=>(i+.5)/NR);
+function tflux(z,p,u1,u2){
+  let blocked=0,total=0;
+  for(const r of RG){const mu=Math.sqrt(1-r*r);const I=1-u1*(1-mu)-u2*(1-mu)**2;total+=I*2*Math.PI*r;
+    let a=0;if(z<1e-9){a=r<p?Math.PI:0}else{const c=(r*r+z*z-p*p)/(2*r*z);a=c<=-1?Math.PI:c>=1?0:Math.acos(c)}
+    blocked+=I*2*r*a}
+  return 1-blocked/total}
+function zsep(th,P,aR,b){const inc=Math.acos(Math.min(b/aR,1));const ph=2*Math.PI*(th/24)/P;if(Math.cos(ph)<0)return 99;return aR*Math.sqrt(Math.sin(ph)**2+(Math.cos(inc)*Math.cos(ph))**2)}
+const rhoOf=(aR,P)=>3*Math.PI*aR**3/(G*(P*86400)**2)/1000;
+
+/* ---------- Exhibit A ---------- */
+const W39=D.w39, P=W39.P;
+let cur=0, raw=false, par={};
+const ib=$("#instBtns");
+W39.sets.forEach((s,i)=>{const b=document.createElement("button");b.textContent=`${s.name} · ${s.wl}`;b.onclick=()=>{cur=i;setBest();drawLC();[...ib.children].forEach((c,j)=>c.classList.toggle("on",j===i))};ib.appendChild(b)});
+ib.children[0].classList.add("on");
+function setBest(){const s=W39.sets[cur];par={aR:s.aR,b:s.b,p:s.rp};syncSliders()}
+function syncSliders(){$("#sA").value=par.aR;$("#sB").value=par.b;$("#sP").value=par.p}
+["sA","sB","sP"].forEach(id=>$("#"+id).addEventListener("input",()=>{par={aR:+$("#sA").value,b:+$("#sB").value,p:+$("#sP").value};drawLC()}));
+$("#rawBtn").onclick=()=>{raw=!raw;$("#rawBtn").classList.toggle("on",raw);$("#rawBtn").textContent=raw?"Show detrended":"Show raw (as recorded)";drawLC()};
+$("#bestBtn").onclick=()=>{setBest();drawLC()};
+function chi2(s,pr){let c=0;for(let i=0;i<s.bin_t.length;i++){const m=tflux(zsep(s.bin_t[i],P,pr.aR,pr.b),pr.p,s.u1,s.u2);c+=(s.bin_f[i]-m)**2}return Math.sqrt(c/s.bin_t.length)*1e6}
+function drawLC(){
+  const s=W39.sets[cur]; const ys=raw?s.raw_f:s.bin_f;
+  let lo=Math.min(...ys),hi=Math.max(...ys);const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
+  const c=chart($("#lcChart"),{W:720,H:400,x:[-4.2,4.2],y:[lo,hi],xl:"Hours from mid-transit",yl:raw?"Brightness (normalised, raw)":"Brightness (baseline removed)",xticks:[-4,-3,-2,-1,0,1,2,3,4],yticks:ticks(lo,hi,6).map(v=>+v.toFixed(3))});
+  if(raw&&s.step_hr!=null){el("line",{x1:c.sx(s.step_hr),x2:c.sx(s.step_hr),y1:c.m.t,y2:c.m.t+c.ih,stroke:"var(--plum)","stroke-dasharray":"4 3"},c.g);const t=el("text",{x:c.sx(s.step_hr)+6,y:c.m.t+16,fill:"var(--plum)","font-size":12},c.g);t.textContent="sudden step in the raw data"}
+  s.bin_t.forEach((t,i)=>{const cy=c.sy(ys[i]);if(!raw)el("line",{x1:c.sx(t),x2:c.sx(t),y1:c.sy(ys[i]-s.bin_e[i]),y2:c.sy(ys[i]+s.bin_e[i]),stroke:"#9ca3af"},c.g);el("circle",{cx:c.sx(t),cy,r:2.6,fill:"var(--accent2)","fill-opacity":.8},c.g)});
+  if(!raw){
+    let d="",db="";for(let k=0;k<=240;k++){const t=-4.2+8.4*k/240;const f=tflux(zsep(t,P,par.aR,par.b),par.p,s.u1,s.u2);d+=(k?"L":"M")+c.sx(t).toFixed(1)+","+c.sy(f).toFixed(1)}
+    for(let k=0;k<=240;k++){const t=-4.2+8.4*k/240;const f=tflux(zsep(t,P,s.aR,s.b),s.rp,s.u1,s.u2);db+=(k?"L":"M")+c.sx(t).toFixed(1)+","+c.sy(f).toFixed(1)}
+    el("path",{d:db,fill:"none",stroke:"var(--ink3)","stroke-width":1,"stroke-dasharray":"3 3"},c.g);
+    el("path",{d,fill:"none",stroke:"var(--accent)","stroke-width":2.4},c.g);
+  }
+  $("#lcNote").innerHTML=raw?`Raw white-light flux from <code>${s.file}</code>, divided by its median and averaged in 4-minute bins. The slow drift comes from the instrument, not the star.`:
+    `<span style="color:var(--accent)">━</span> your model &nbsp; <span style="color:var(--ink3)">┄</span> best fit &nbsp;·&nbsp; ${s.npts} measurements, per-point scatter ${Math.round(s.sig_ppm)} ppm. Best fit: a/R★ = ${fmt(s.aR,3)} ± ${fmt(s.aRe,3)}, b = ${fmt(s.b,3)}, Rp/R★ = ${fmt(s.rp,4)}.`;
+  $("#vA").textContent=fmt(par.aR,2);$("#vB").textContent=fmt(par.b,3);$("#vP").textContent=fmt(par.p,4);
+  $("#chi").textContent=Math.round(chi2(s,par))+" ppm";$("#chiBest").textContent=Math.round(chi2(s,{aR:s.aR,b:s.b,p:s.rp}))+" ppm";
+  const inc=Math.acos(par.b/par.aR);const arg=Math.sqrt(Math.max((1+par.p)**2-par.b**2,0))/(par.aR*Math.sin(inc));
+  $("#dur").textContent=fmt(P*24/Math.PI*Math.asin(Math.min(arg,1)),2)+" h";
+  $("#rhoLive").innerHTML=fmt(rhoOf(par.aR,P),2)+" g/cm³<small>The Sun is 1.41. Spectroscopy says about 1.56–1.83 for this star.</small>";
+  drawGeom();
+}
+function drawGeom(){
+  const g=$("#geom");g.innerHTML="";
+  const defs=el("defs",{},g);const rg=el("radialGradient",{id:"ld"},defs);
+  [[0,"#fff7e0"],[.7,"#ffd88a"],[1,"#e8913a"]].forEach(([o,c])=>el("stop",{offset:o,"stop-color":c},rg));
+  const R=70,cx=150,cy=85;el("circle",{cx,cy,r:R,fill:"url(#ld)"},g);
+  const y=cy+par.b*R;el("line",{x1:0,x2:300,y1:y,y2:y,stroke:"var(--ink3)","stroke-dasharray":"3 3"},g);
+  el("circle",{cx:cx-R*.35,cy:y,r:par.p*R,fill:"#1c1b19"},g);
+  const t=el("text",{x:6,y:14,"font-size":11,fill:"var(--ink3)"},g);t.textContent="Path of the planet across the star (to scale)";
+}
+setBest();drawLC();
+
+/* ---------- Exhibit B ---------- */
+const T=W39.sets.map(s=>({t:s.t0,e:s.t0e,n:s.epoch,name:s.name}));
+function mjdDate(m){return new Date((m-40587)*864e5)}
+function drawClock(){
+  const Pg=+$("#sPer").value;$("#vPer").textContent=Pg.toFixed(5)+" days";
+  const oc=T.map(o=>(o.t-(T[0].t+o.n*Pg))*1440);
+  const lim=Math.max(30,...oc.map(Math.abs))*1.15;
+  const c=chart($("#ocChart"),{W:520,H:300,x:[-0.5,5.5],y:[-lim,lim],xl:"Orbits since first JWST transit (10 July 2022)",yl:"Early / late (minutes)",xticks:[0,1,2,3,4,5],yticks:ticks(-lim,lim,6)});
+  el("line",{x1:c.sx(-.5),x2:c.sx(5.5),y1:c.sy(0),y2:c.sy(0),stroke:"var(--ink)"},c.g);
+  T.forEach((o,i)=>{el("circle",{cx:c.sx(o.n),cy:c.sy(oc[i]),r:6,fill:"var(--accent)"},c.g);const t=el("text",{x:c.sx(o.n)+9,y:c.sy(oc[i])+4,"font-size":11,fill:"var(--ink2)"},c.g);t.textContent=o.name});
+  let rows="<tr><th>Date (UTC)</th><th>Instrument</th><th class=num>Orbit #</th><th class=num>Off by</th></tr>";
+  T.forEach((o,i)=>{const d=mjdDate(o.t);rows+=`<tr><td>${d.toISOString().slice(0,16).replace("T"," ")}</td><td>${o.name}</td><td class=num>${o.n}</td><td class=num>${oc[i]>=0?"+":""}${oc[i].toFixed(1)} min</td></tr>`});
+  $("#clockTable").innerHTML=rows;
+}
+$("#sPer").value=4.050;$("#sPer").addEventListener("input",drawClock);drawClock();
+$("#perBest").innerHTML=`P = ${W39.P.toFixed(5)} ± ${W39.Pe.toFixed(5)} days<small>Published value (Carter et al. 2024): 4.0552842 days</small>`;
+$("#perNote").innerHTML=`Mid-transit times are measured to about ${Math.round(Math.min(...T.map(o=>o.e))*86400)}–${Math.round(Math.max(...T.map(o=>o.e))*86400)} seconds. JWST missed orbits 1 and 2, but that doesn't matter: the clock keeps ticking.`;
+$("#clockDoubt").textContent=`After the best straight-line fit, the four times still scatter by ${W39.oc_s.map(v=>(v>0?"+":"")+v.toFixed(0)+" s").join(", ")}. That's more than their stated uncertainties allow (χ² = ${W39.chi2.toFixed(0)} for 2 degrees of freedom), so we inflated the period's error bar. It could be imperfect timing uncertainties, instrument systematics, or a real (but tiny) timing wobble. With only four points we can't tell.`;
+
+/* ---------- Exhibit C ---------- */
+const spec=[{n:"Faedi et al. 2011",M:.93,Me:.03,R:.895,Re:.023},{n:"Mancini et al. 2018",M:.913,Me:.047,R:.939,Re:.022}].map(s=>{const r=s.M/s.R**3*RHO_SUN;return{...s,rho:r,rhoe:r*Math.hypot(s.Me/s.M,3*s.Re/s.R)}});
+const rws=W39.sets.map(s=>1/s.rhoe**2);const rhoMean=W39.sets.reduce((a,s,i)=>a+s.rho*rws[i],0)/rws.reduce((a,b)=>a+b,0);
+(function(){
+  const rows=[...W39.sets.map(s=>({n:"JWST "+s.name,v:s.rho,e:s.rhoe,c:"var(--accent)"})),...spec.map(s=>({n:s.n,v:s.rho,e:s.rhoe,c:"var(--accent2)"})),{n:"The Sun (for scale)",v:1.408,e:0,c:"var(--gold)"}];
+  const c=chart($("#rhoChart"),{W:520,H:330,m:{l:150,r:20,t:14,b:44},x:[1.2,2.1],y:[rows.length,0],xl:"Mean density of the star (g/cm³)",xticks:[1.2,1.4,1.6,1.8,2.0],yticks:[]});
+  rows.forEach((r,i)=>{const y=c.sy(i+.5);el("line",{x1:c.sx(r.v-r.e),x2:c.sx(r.v+r.e),y1:y,y2:y,stroke:r.c,"stroke-width":2},c.g);el("circle",{cx:c.sx(r.v),cy:y,r:5.5,fill:r.c},c.g);const t=el("text",{x:c.m.l-8,y:y+4,"text-anchor":"end","font-size":11.5,fill:"var(--ink2)"},c.g);t.textContent=r.n});
+})();
+function drawMass(){const R=+$("#sR").value;$("#vR").textContent=R.toFixed(3)+" R☉";const M=rhoMean/RHO_SUN*R**3;$("#massOut").innerHTML=M.toFixed(2)+" solar masses<small>Mean JWST density "+rhoMean.toFixed(2)+" g/cm³ (weighted average of four instruments)</small>"}
+$("#sR").value=.939;$("#sR").addEventListener("input",drawMass);drawMass();
+$("#spreadText").textContent=`Our four instruments give stellar densities of ${W39.sets.map(s=>s.rho.toFixed(2)).join(", ")} g/cm³. Their formal uncertainties are only ±${Math.min(...W39.sets.map(s=>s.rhoe)).toFixed(3)}–${Math.max(...W39.sets.map(s=>s.rhoe)).toFixed(3)}, yet the values differ by up to ${(Math.max(...W39.sets.map(s=>s.rho))-Math.min(...W39.sets.map(s=>s.rho))).toFixed(2)}. The star didn't change. Our analysis must be missing something.`;
+
+/* ---------- Exhibit D ---------- */
+const S=D.survey;let survMode="all";
+const sb=$("#survBtns");[["all","All 39 stars"],["indep","Independent sources only"],["same","Same-paper only"]].forEach(([k,l])=>{const b=document.createElement("button");b.textContent=l;b.onclick=()=>{survMode=k;[...sb.children].forEach(c=>c.classList.toggle("on",c===b));drawSurvey()};sb.appendChild(b)});sb.children[0].classList.add("on");
+function drawSurvey(){
+  const pts=S.filter(o=>survMode==="all"||(survMode==="same")===o.same);
+  const c=chart($("#survChart"),{W:520,H:470,x:[.15,150],y:[.15,150],xlog:1,ylog:1,xl:"Density from the star's spectrum + models (g/cm³)",yl:"Density from Newton + transit (g/cm³)",xticks:[.2,.5,1,2,5,10,20,50,100],yticks:[.2,.5,1,2,5,10,20,50,100]});
+  el("line",{x1:c.sx(.15),y1:c.sy(.15),x2:c.sx(150),y2:c.sy(150),stroke:"var(--ink)","stroke-width":1},c.g);
+  const t=el("text",{x:c.sx(.3),y:c.sy(.42),"font-size":11,fill:"var(--ink2)",transform:`rotate(-45 ${c.sx(.3)} ${c.sy(.42)})`},c.g);t.textContent="Newton predicts: on this line";
+  pts.forEach(o=>{const x=c.sx(o.rho_s),y=c.sy(o.rho_t);
+    if(o.rho_se)el("line",{x1:c.sx(Math.max(o.rho_s-o.rho_se,.16)),x2:c.sx(o.rho_s+o.rho_se),y1:y,y2:y,stroke:"#b8b0a0"},c.g);
+    if(o.rho_te)el("line",{x1:x,x2:x,y1:c.sy(Math.max(o.rho_t-o.rho_te,.16)),y2:c.sy(o.rho_t+o.rho_te),stroke:"#b8b0a0"},c.g);
+    const dot=el("circle",{cx:x,cy:y,r:o.pl.startsWith("WASP-39")?7:5,fill:o.same?"var(--card)":"var(--accent)",stroke:o.same?"var(--ink3)":"var(--accent)","stroke-width":1.5,style:"cursor:pointer"},c.g);
+    const h=()=>`<b>${o.pl.replace(/ [a-z]$/,"")}</b><br>Newton+transit: ${o.rho_t.toFixed(2)}${o.rho_te?" ± "+o.rho_te.toFixed(2):""} g/cm³<br>Spectrum: ${o.rho_s.toFixed(2)}${o.rho_se?" ± "+o.rho_se.toFixed(2):""} g/cm³<br>Off by: ${o.z==null?"n/a":o.z.toFixed(2)+"σ"}<br><span style="opacity:.75">a/R★: ${o.ref_aR}<br>M★, R★: ${o.ref_M}<br>JWST programmes: ${o.jwst.join(", ")}</span>`;
+    dot.addEventListener("mousemove",e=>showTip(e,h()));dot.addEventListener("mouseleave",hideTip);dot.addEventListener("click",e=>showTip(e,h()));
+  });
+}
+drawSurvey();
+(function(){
+  const c=chart($("#zChart"),{W:520,H:230,m:{l:110,r:16,t:10,b:40},x:[-3.2,3.2],y:[2,0],xl:"Disagreement (σ)",xticks:[-3,-2,-1,0,1,2,3],yticks:[]});
+  el("rect",{x:c.sx(-1),y:c.m.t,width:c.sx(1)-c.sx(-1),height:c.ih,fill:"var(--paper2)"},c.g);
+  [["same","Same paper",0],["indep","Independent",1]].forEach(([k,l,row])=>{
+    const zs=S.filter(o=>(k==="same")===o.same&&o.z!=null);
+    const y0=c.sy(row+.5);const t=el("text",{x:c.m.l-8,y:y0+4,"text-anchor":"end","font-size":12,fill:"var(--ink2)"},c.g);t.textContent=`${l} (${zs.length})`;
+    zs.forEach((o,i)=>{const jitter=((i*37)%11-5)*3;const cx=c.sx(Math.max(-3.1,Math.min(3.1,o.z)));const d=el("circle",{cx,cy:y0+jitter,r:4.5,fill:k==="same"?"var(--card)":"var(--accent)",stroke:k==="same"?"var(--ink3)":"var(--accent)","stroke-width":1.3},c.g);
+      d.addEventListener("mousemove",e=>showTip(e,`<b>${o.pl.replace(/ [a-z]$/,"")}</b>: ${o.z.toFixed(2)}σ`));d.addEventListener("mouseleave",hideTip)});
+  });
+  const med=a=>{a=[...a].sort((x,y)=>x-y);return a[Math.floor(a.length/2)]};
+  const ms=med(S.filter(o=>o.same&&o.z!=null).map(o=>Math.abs(o.z))), mi=med(S.filter(o=>!o.same&&o.z!=null).map(o=>Math.abs(o.z)));
+  $("#zFinding").innerHTML=`<span class="tag int">Interpretation</span> Every star agrees with Newton within about 3σ. But look at the <i>same-paper</i> row: half its stars are off by less than ${ms.toFixed(2)}σ, while honest random errors would put the halfway mark near 0.67σ. The independent pairs (halfway mark ${mi.toFixed(2)}σ) behave much more like real, independent measurements. Agreement that's too good is a warning sign. See <a href="#doubts">Doubts</a>.`;
+})();
+(function(){let r="<tr><th>Planet</th><th class=num>P (d)</th><th class=num>ρ transit</th><th class=num>ρ star</th><th class=num>σ</th><th>Sources</th></tr>";
+  S.forEach(o=>{r+=`<tr><td>${o.pl}</td><td class=num>${o.P.toFixed(3)}</td><td class=num>${o.rho_t.toFixed(2)}</td><td class=num>${o.rho_s.toFixed(2)}</td><td class=num>${o.z==null?"–":o.z.toFixed(2)}</td><td><a href="${o.url_aR}" target="_blank" rel="noopener">${o.ref_aR}</a>${o.same?"":` / <a href="${o.url_M}" target="_blank" rel="noopener">${o.ref_M}</a>`}</td></tr>`});
+  $("#survTable").innerHTML=r})();
+$("#srcFiles").innerHTML=W39.sets.map(s=>`<li><span class="tag obs">Observed</span><code>${s.file}</code>: ${s.name}, ${s.wl}, ${s.npts} points used</li>`).join("");
+
+/* ---------- Exhibit E ---------- */
+const T1=D.t1, M0=0.0898, MSUN=1.98847e30, AU=1.495978707e11;
+const cv=$("#orbitCanvas"),cx=cv.getContext("2d");let Mass=M0, simT=0, last=performance.now();
+const pal=["#f4a261","#e9c46a","#90be6d","#43aa8b","#4d908e","#577590","#b392ac"];
+const Ppred=a=>2*Math.PI*Math.sqrt((a*AU)**3/(G*Mass*MSUN))/86400;
+function drawT1Table(){let r="<tr><th>Planet</th><th class=num>a (au)</th><th class=num>Observed P</th><th class=num>Newton P</th></tr>";
+  T1.forEach((p,i)=>{const pp=Ppred(p.a);const off=(pp/p.P-1)*100;r+=`<tr><td><span style="color:${pal[i]}">●</span> ${p.n.split(" ")[1]}</td><td class=num>${p.a.toFixed(4)}</td><td class=num>${p.P.toFixed(3)} d</td><td class=num style="color:${Math.abs(off)>2?"#fca5a5":"#bef264"}">${pp.toFixed(3)} d</td></tr>`});
+  $("#t1Table").innerHTML=r;$("#vM").textContent=Mass.toFixed(4)+" M☉ ("+(Mass/M0*100).toFixed(0)+"%)"}
+$("#sM").value=M0;$("#sM").addEventListener("input",()=>{Mass=+$("#sM").value;drawT1Table()});$("#mReset").onclick=()=>{Mass=M0;$("#sM").value=M0;drawT1Table()};
+$("#sSpd").addEventListener("input",()=>$("#vSpd").textContent=(+$("#sSpd").value).toFixed(1)+" days per second");$("#vSpd").textContent="1.5 days per second";
+function frame(now){const dt=Math.min((now-last)/1000,.1);last=now;simT+=dt*(+$("#sSpd").value);
+  const W=cv.width,H=cv.height,c=W/2,sc=(W/2-40)/T1[6].a;cx.clearRect(0,0,W,H);
+  const gr=cx.createRadialGradient(c,c,0,c,c,26);gr.addColorStop(0,"#ffd6a0");gr.addColorStop(1,"#c2410c");cx.fillStyle=gr;cx.beginPath();cx.arc(c,c,18,0,7);cx.fill();
+  T1.forEach((p,i)=>{const r=p.a*sc;cx.strokeStyle="rgba(255,255,255,.12)";cx.lineWidth=1.5;cx.beginPath();cx.arc(c,c,r,0,7);cx.stroke();
+    const th=2*Math.PI*simT/p.P+i*.9, tp=2*Math.PI*simT/Ppred(p.a)+i*.9;
+    cx.strokeStyle=pal[i];cx.lineWidth=2.5;cx.globalAlpha=.75;cx.beginPath();cx.arc(c+r*Math.cos(tp),c-r*Math.sin(tp),15,0,7);cx.stroke();cx.globalAlpha=1;
+    cx.fillStyle=pal[i];cx.beginPath();cx.arc(c+r*Math.cos(th),c-r*Math.sin(th),9+p.r*3,0,7);cx.fill();
+    cx.fillStyle="rgba(255,255,255,.65)";cx.font="22px "+getComputedStyle(document.body).fontFamily;cx.fillText(p.n.split(" ")[1],c+r*Math.cos(th)+16,c-r*Math.sin(th)-12)});
+  cx.fillStyle="rgba(255,255,255,.55)";cx.font="22px sans-serif";cx.fillText("day "+simT.toFixed(1),24,40);cx.fillText("● real planet   ○ Newton's prediction",24,H-24);
+  requestAnimationFrame(frame)}
+drawT1Table();requestAnimationFrame(frame);
+(function(){const c=chart($("#keplerChart"),{W:520,H:300,x:[.01,.08],y:[1,25],xlog:1,ylog:1,xl:"Orbit size a (au, log scale)",yl:"Period P (days, log scale)",xticks:[.01,.02,.04,.08],yticks:[1,2,5,10,20],dark:1});
+  const lx=T1.map(p=>Math.log10(p.a)),ly=T1.map(p=>Math.log10(p.P));const mx=lx.reduce((a,b)=>a+b)/7,my=ly.reduce((a,b)=>a+b)/7;
+  const slope=lx.reduce((s,x,i)=>s+(x-mx)*(ly[i]-my),0)/lx.reduce((s,x)=>s+(x-mx)**2,0);
+  const f=a=>10**(my+1.5*(Math.log10(a)-mx));el("line",{x1:c.sx(.01),y1:c.sy(f(.01)),x2:c.sx(.08),y2:c.sy(f(.08)),stroke:"#e8e4da","stroke-dasharray":"4 4"},c.g);
+  T1.forEach((p,i)=>el("circle",{cx:c.sx(p.a),cy:c.sy(p.P),r:6,fill:pal[i]},c.g));
+  const ratios=T1.slice(1).map((p,i)=>(p.P/T1[i].P).toFixed(3));
+  $("#keplerNote").innerHTML=`Newton predicts P² ∝ a³, a straight line of slope exactly 1.5 on this log-log plot (dashed). Fitted slope: <b>${slope.toFixed(4)}</b>. <span class="tag ass">Caution</span> These distances come from Agol et al. (2021), whose model already assumed Newton's gravity, so this perfect line is partly built in. Neighbouring period ratios: ${ratios.join(", ")}. Close to 8:5, 5:3, 3:2, 3:2, 4:3, 3:2. Why might gravity lock planets into such ratios?`})();
+
+/* ---------- hero starfield ---------- */
+(function(){const c=$("#heroCanvas"),x=c.getContext("2d");function rs(){c.width=c.offsetWidth*devicePixelRatio;c.height=c.offsetHeight*devicePixelRatio;draw()}
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  function draw(){seed=7;x.clearRect(0,0,c.width,c.height);for(let i=0;i<260;i++){const a=rnd()*.8+.1;x.fillStyle=`rgba(255,246,220,${a*.7})`;x.beginPath();x.arc(rnd()*c.width,rnd()*c.height,rnd()*1.3*devicePixelRatio,0,7);x.fill()}
+    // a real light curve drawn faintly across the sky (NIRISS SOSS)
+    const s=W39.sets[2];x.strokeStyle="rgba(247,212,136,.55)";x.lineWidth=2*devicePixelRatio;x.beginPath();
+    s.bin_t.forEach((t,i)=>{const X=c.width*(.5+t/9),Y=c.height*(.9-(s.bin_f[i]-1)*5);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();
+    x.fillStyle="rgba(247,212,136,.6)";x.font=`${11*devicePixelRatio}px ui-monospace,monospace`;x.fillText("JWST NIRISS · WASP-39 b · "+mjdDate(s.t0).toISOString().slice(0,10)+" · real data",c.width*.06,c.height*.97)}
+  addEventListener("resize",rs);rs()})();
+
+/* ---------- notes & prompt ---------- */
+document.querySelectorAll("textarea[data-k]").forEach(t=>{const k="cl-phys-"+t.dataset.k;try{t.value=localStorage.getItem(k)||""}catch(e){}t.addEventListener("input",()=>{try{localStorage.setItem(k,t.value)}catch(e){}})});
+$("#copyPrompt").onclick=()=>{navigator.clipboard.writeText($("#promptText").innerText).then(()=>{$("#copyPrompt").textContent="Copied ✓";setTimeout(()=>$("#copyPrompt").textContent="Copy prompt",1600)})};
+</script>
+</body>
+</html>

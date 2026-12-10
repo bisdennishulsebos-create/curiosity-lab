@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beyond Newton's classroom · The Curiosity Lab</title>
+<meta name="claude:search" content="An interactive physics investigation for secondary-school students that uses real JWST transit light curves of the exoplanet WASP-39 b to weigh its star with Newton's law of gravitation. Students fit transits with sliders, find the orbital period, compare densities across 39 stars and play with a TRAPPIST-1 orbit simulator, then answer challenge questions. Like an interactive science notebook.">
+<meta name="description" content="A student-led investigation: can Newton's law of gravitation, applied to real James Webb Space Telescope light curves, weigh a star 700 light-years away?">
+<style>/*CSS*/</style>
+<style>
+.hero-dark{background:radial-gradient(ellipse at 70% 30%,#1b2a4a 0%,var(--night) 60%);color:#efe9dc;padding:80px 0 70px;position:relative;overflow:hidden}
+.hero-dark .lede{color:#cfc8b8}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
+.hero-dark .wrap{position:relative}
+.chain{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:26px}
+.chain>div{padding:14px;border-left:1px solid var(--rule);font-size:.9rem}
+.chain>div b{display:block;font-family:var(--serif);font-size:1.05rem;margin:6px 0 4px}
+@media (max-width:820px){.chain{grid-template-columns:1fr}.chain>div{border-left:none;border-top:1px solid var(--rule)}}
+.lcwrap{display:grid;grid-template-columns:1.7fr 1fr;gap:22px}
+@media (max-width:900px){.lcwrap{grid-template-columns:1fr}}
+.stat{display:flex;justify-content:space-between;font-size:.86rem;border-bottom:1px dashed var(--rule);padding:4px 0}
+.stat span:last-child{font-family:var(--mono)}
+#orbitCanvas{width:100%;height:auto;aspect-ratio:1/1;max-height:520px;display:block;background:var(--night);border-radius:10px}
+</style>
+</head>
+<body>
+<nav class="topbar"><div class="wrap">
+  <a class="brand" href="../index.html">THE CURIOSITY LAB</a>
+  <a href="#question">Question</a><a href="#reasoning">Reasoning</a><a href="#lightcurve">A · Light curves</a><a href="#clock">B · Clock</a><a href="#weigh">C · Weigh the star</a><a href="#survey">D · Other stars</a><a href="#orbits">E · Orbit lab</a><a href="#doubts">Doubts</a><a href="#defend">Defend it</a><a href="#next">Next</a><a href="#sources">Sources</a>
+</div></nav>
+
+<header class="hero-dark" id="question">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="wrap narrow">
+    <div class="kicker" style="color:var(--star)">Experiment 001 · Physics · Beyond Newton's classroom</div>
+    <h1>Can a classroom law weigh a star 700 light-years away?</h1>
+    <p class="lede">You've just learned Newton's laws of motion and his law of gravitation. Here we test them against real data. We use four transits of the planet WASP-39 b that the James Webb Space Telescope recorded in July 2022, and we try to measure its star without ever seeing the star's surface.</p>
+    <p class="note" style="color:#a9a291">This page is unfinished on purpose. The data, the calculations and the doubts are all here. The conclusion is yours to defend.</p>
+  </div>
+</header>
+
+<section id="reasoning">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">THE REASONING</span></div>
+    <h2>From F = ma to the density of a star</h2>
+    <div class="grid2">
+      <div>
+        <p>A planet on a circular orbit is always falling towards its star. Newton's second law says the force needed to keep something moving in a circle is <i>m·v²/a</i>. His law of gravitation says the star supplies a pull of <i>G·M·m/a²</i>. Set the two equal, use <i>v = 2πa/P</i>, and the planet's own mass drops out:</p>
+        <div class="formula">M = 4π² a³ / (G P²)</div>
+        <p style="margin-top:14px">We can't measure the orbit's size <i>a</i> in kilometres from a light curve. We <i>can</i> measure it in units of the star's radius, <i>a/R★</i>, from the shape of the dip. Divide both sides by the star's volume and something remarkable happens:</p>
+        <div class="formula">ρ★ = 3π (a/R★)³ / (G P²)</div>
+        <p class="note" style="margin-top:10px">This idea is known as the transit "stellar density" method (Seager &amp; Mallén-Ornelas 2003). It assumes a circular orbit and a planet much lighter than its star. We check both assumptions below.</p>
+      </div>
+      <div>
+        <p>So a light curve plus a clock gives the <b>average density of a star</b>, using nothing but Newton. Astronomers also estimate the same star's mass and radius in a completely different way: they read its spectrum and compare it with models of how stars shine. If Newton is right, the two numbers should agree.</p>
+        <div class="callout">Hypothesis: the density Newton's laws give us from JWST's light curves will match the density inferred from the star's light, within the uncertainties.</div>
+        <p>Throughout this page every number carries a label:</p>
+        <p><span class="tag obs">Observed</span> something a telescope measured directly<br>
+        <span class="tag der">Derived</span> something we calculated from observations<br>
+        <span class="tag ass">Assumed</span> something we took as true without testing it here</p>
+      </div>
+    </div>
+    <div class="chain">
+      <div><span class="tag obs">Observed</span><b>Brightness vs time</b>JWST counts photons from the star every few seconds.</div>
+      <div><span class="tag der">Derived</span><b>Dip shape → a/R★</b>How long the dip lasts and how sharp its edges are.</div>
+      <div><span class="tag der">Derived</span><b>Dip timing → P</b>Four dips spread over 20 days give the orbital period.</div>
+      <div><span class="tag ass">Assumed</span><b>Newton's gravity</b>Circular orbit, planet's mass ≪ star's mass.</div>
+      <div><span class="tag der">Derived</span><b>ρ★ and M★</b>Compared with an independent estimate from the star's spectrum.</div>
+    </div>
+  </div>
+</section>
+
+<section id="lightcurve">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">EXHIBIT A</span></div>
+    <h2>What JWST actually recorded</h2>
+    <p class="lede narrow">Each dot is the star's total brightness, averaged over 4 minutes. When WASP-39 b passes in front of its star, about 2% of the light disappears. Try fitting the dip yourself before you press "best fit".</p>
+    <div class="btns" id="instBtns"></div>
+    <div class="lcwrap">
+      <div class="card">
+        <div class="btns" style="margin-top:0">
+          <button id="rawBtn">Show raw (as recorded)</button>
+          <button id="bestBtn">Best fit</button>
+        </div>
+        <svg id="lcChart" class="chart" viewBox="0 0 720 400" role="img" aria-label="JWST light curve of WASP-39 b with adjustable transit model"></svg>
+        <p class="note" id="lcNote"></p>
+      </div>
+      <div class="card">
+        <svg id="geom" class="chart" style="max-width:340px;margin:0 auto" viewBox="0 0 300 170" aria-label="Transit geometry: the planet crossing the star"></svg>
+        <label class="ctl">Orbit size a/R★ <b id="vA"></b></label><input type="range" id="sA" min="8" max="15" step="0.01">
+        <label class="ctl">Impact parameter b (0 = crosses the centre) <b id="vB"></b></label><input type="range" id="sB" min="0" max="0.9" step="0.005">
+        <label class="ctl">Planet size Rp/R★ <b id="vP"></b></label><input type="range" id="sP" min="0.10" max="0.18" step="0.0005">
+        <div class="stat"><span>Average miss, your model (smaller = better)</span><span id="chi"></span></div>
+        <div class="stat"><span>Average miss, best fit</span><span id="chiBest"></span></div>
+        <div class="stat"><span>Dip duration your model predicts</span><span id="dur"></span></div>
+        <div style="margin-top:14px"><span class="tag der">Derived</span> With <i>your</i> a/R★, Newton says the star's density is</div>
+        <div class="readout" id="rhoLive"></div>
+      </div>
+    </div>
+    <details>
+      <summary>How the "best fit" was made (and where it could be wrong)</summary>
+      <p>We downloaded the pipeline's white-light curves (<code>*_whtlt.ecsv</code>) from MAST for JWST programme 1366 and fitted each one with a transit model. The model has a limb-darkened star (quadratic law, coefficients fitted freely), a circular orbit, and a smooth baseline (quadratic in time). The first 30 minutes are discarded because the detector settles after it starts. For NIRSpec PRISM we removed 5σ outliers (cosmic rays) and averaged it to 1-minute points first. For NIRSpec G395H we added a <b>step</b> in brightness part-way through the transit: the raw data shows a sudden jump (switch on "raw" to see it). Steps like this are consistent with the small mirror-segment "tilt events" JWST is known to have, but we haven't confirmed the cause. Uncertainties are inflated for correlated ("red") noise. The fitting code is in <code>data/physics/scripts/fitw39.py</code>.</p>
+      <p>Published analyses of the same data use far more careful methods, and they report a/R★ ≈ 11.39 ± 0.01 (Carter et al. 2024). Our four values range from about 11.4 to 11.7. That spread is bigger than our formal error bars, which is a clue we follow up under <a href="#doubts">Doubts</a>.</p>
+    </details>
+  </div>
+</section>
+
+<section id="clock">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">EXHIBIT B</span></div>
+    <h2>A clock made of shadows</h2>
+    <p class="lede narrow">JWST caught four transits on four different days, using four different instruments. If the orbit is a steady Newtonian ellipse, the dips must arrive like clockwork. Find the period that makes all four line up.</p>
+    <div class="grid2">
+      <div class="card">
+        <label class="ctl">Your period guess <b id="vPer"></b></label>
+        <input type="range" id="sPer" min="4.040" max="4.070" step="0.00002">
+        <svg id="ocChart" class="chart" viewBox="0 0 520 300" aria-label="Observed minus calculated transit times"></svg>
+        <p class="note">Vertical axis: how early (−) or late (+) each dip arrived compared with your clock, in minutes. A good period gives a flat line through zero.</p>
+      </div>
+      <div class="card">
+        <div class="tablewrap"><table id="clockTable"></table></div>
+        <div style="margin-top:16px"><span class="tag der">Derived</span> Weighted straight-line fit to the four times:</div>
+        <div class="readout" id="perBest"></div>
+        <p class="note" id="perNote"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="weigh">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">EXHIBIT C</span></div>
+    <h2>Weighing the star</h2>
+    <p class="lede narrow">Now combine A and B in Newton's equation. Each JWST instrument gives its own estimate of the star's density, and two spectroscopic studies give independent ones. Do they agree?</p>
+    <div class="grid2">
+      <div class="card">
+        <svg id="rhoChart" class="chart" viewBox="0 0 520 330" aria-label="Stellar density estimates compared"></svg>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Newton + JWST light curve (this investigation)</span><span><i style="background:var(--accent2)"></i>From the star's spectrum and stellar models</span></div>
+      </div>
+      <div class="card">
+        <p>Density alone isn't mass. If we also trust an independent measurement of the star's <b>radius</b>, Newton gives its <b>mass</b>. Slide the radius and see what mass Newton demands.</p>
+        <label class="ctl">Assumed stellar radius R★ (Suns) <b id="vR"></b></label>
+        <input type="range" id="sR" min="0.80" max="1.10" step="0.005">
+        <div><span class="tag der">Derived</span> Mass Newton requires (using the mean JWST density)</div>
+        <div class="readout" id="massOut"></div>
+        <p class="note">Published radius estimates for WASP-39 range from 0.895 ± 0.023 (Faedi et al. 2011) to 0.939 ± 0.022 R☉ (Mancini et al. 2018). Stellar-model masses are 0.93 ± 0.03 and 0.913 ± 0.047 M☉.</p>
+        <div class="callout" style="font-size:1rem">For comparison: the Sun's mean density is 1.41 g/cm³, and water's is 1.00.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="survey">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">EXHIBIT D</span></div>
+    <h2>Is WASP-39 special? Testing 39 more stars</h2>
+    <p class="lede narrow">We pulled every star in a list of JWST transit targets from the NASA Exoplanet Archive. We kept those with published a/R★, period, stellar mass and radius, and checked in the MAST archive that JWST really did take time-series data of each one. If Newton holds, every point should sit on the diagonal line.</p>
+    <div class="btns" id="survBtns"></div>
+    <div class="grid2">
+      <div class="card">
+        <svg id="survChart" class="chart" viewBox="0 0 520 470" aria-label="Transit density versus spectroscopic density for JWST targets"></svg>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Orbit and star from <b>different</b> papers</span><span><i style="background:transparent;border:1.5px solid var(--ink3)"></i>Both from the <b>same</b> paper</span></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">How far off is each star?</h3>
+        <p class="note">Each dot is one star's disagreement, measured in units of its combined uncertainty (σ). If the uncertainties are honest, about two-thirds of the dots should fall inside the shaded ±1σ band, and nearly all inside ±2σ.</p>
+        <svg id="zChart" class="chart" viewBox="0 0 520 230" aria-label="Disagreement in sigma"></svg>
+        <div class="callout" id="zFinding" style="font-size:1rem"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="orbits" class="dark">
+  <div class="wrap">
+    <div class="exhibit"><span class="num" style="color:var(--star)">EXHIBIT E · ORBIT LAB</span></div>
+    <h2>Seven planets, one law: TRAPPIST-1</h2>
+    <p class="lede narrow">TRAPPIST-1 is a tiny red star with seven Earth-sized planets, and JWST has observed it dozens of times. The planets move at their real relative distances. Change the star's mass and watch Newton's predicted planets (ghost rings) drift away from the real ones.</p>
+    <div class="grid2">
+      <div><canvas id="orbitCanvas" width="1040" height="1040" aria-label="Animated orbits of the TRAPPIST-1 planets"></canvas></div>
+      <div>
+        <label class="ctl">Star mass you assume <b id="vM"></b></label>
+        <input type="range" id="sM" min="0.03" max="0.25" step="0.0005">
+        <label class="ctl">Animation speed <b id="vSpd"></b></label>
+        <input type="range" id="sSpd" min="0.2" max="6" step="0.1" value="1.5">
+        <div class="btns"><button id="mReset">Reset to 0.0898 M☉</button></div>
+        <div class="tablewrap"><table id="t1Table"></table></div>
+        <h3>Kepler's third law, hidden inside Newton</h3>
+        <svg id="keplerChart" class="chart" viewBox="0 0 520 300" aria-label="Log orbital period versus log orbital distance"></svg>
+        <p class="note" id="keplerNote"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="doubts">
+  <div class="wrap narrow">
+    <div class="exhibit"><span class="num">DOUBTS</span></div>
+    <h2>Where the investigation could be wrong</h2>
+    <p>Good science is mostly an argument with yourself. These are the problems we found. None of them is fully resolved.</p>
+    <details open><summary>Four instruments, four answers that disagree more than they should</summary>
+      <p id="spreadText"></p>
+      <p>Possible causes: the star's limb darkening changes with wavelength, and each instrument sees different wavelengths. There's a known trade-off between a/R★ and b, since a dip can look the same if the planet is farther away but crosses nearer the centre. The detectors behave differently, the G395H step and the partly saturated PRISM data are two examples, and our baseline model is simple. <b>Which of these would you test first, and how?</b></p></details>
+    <details><summary>The clock disagrees with itself, slightly</summary>
+      <p id="clockDoubt"></p></details>
+    <details><summary>"Too good to be true" agreement in the catalogue</summary>
+      <p>In Exhibit D, stars whose orbit and stellar properties come from the <i>same</i> paper agree with Newton far better than random measurement errors allow. A likely reason: many papers fit the light curve <i>using</i> the star's density from its spectrum as a starting assumption (a "prior"), or derive one quantity from the other. If so, those points aren't independent tests at all. Only the independent pairs are a fair test, and there are just 11 of them. We haven't checked each paper's method, so this is an interpretation, not a proven fact.</p></details>
+    <details><summary>Is the orbit really circular?</summary>
+      <p>The formula assumes a circle. The catalogue gives WASP-39 b an eccentricity of about 0. An eccentric orbit would make the planet cross faster or slower than average and bias a/R★. JWST can test this independently: a circular orbit puts the <i>eclipse</i> (the planet passing behind the star) exactly half a period after the transit.</p></details>
+    <details><summary>Does the planet's own mass matter?</summary>
+      <p>Strictly, Newton gives M★ + M<sub>planet</sub>. WASP-39 b has about 0.28 Jupiter masses, or 0.03% of its star's mass. That's far smaller than our other uncertainties, so ignoring it is safe here. It wouldn't be safe for a star with a much heavier companion.</p></details>
+    <details><summary>Are the "independent" stellar values really independent of Newton?</summary>
+      <p>Stellar radii are often based on Gaia distances and brightness, which involves no gravity. Stellar masses usually come from evolution models, and those models are built on physics that includes gravity. So the comparison isn't "Newton vs no-Newton". It's a consistency check between two very different routes.</p></details>
+  </div>
+</section>
+
+<section id="ledger">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">THE LEDGER</span></div>
+    <h2>What we saw, what we calculated, what we assumed</h2>
+    <div class="tablewrap"><table>
+      <tr><th>Statement</th><th>Type</th><th>Basis</th></tr>
+      <tr><td>The star dims by about 2.1% for about 2.8 hours, four times</td><td><span class="tag obs">Observed</span></td><td>JWST programme 1366 white-light curves, MAST</td></tr>
+      <tr><td>The dips repeat every 4.0553 days</td><td><span class="tag der">Derived</span></td><td>Straight-line fit to our four measured mid-transit times</td></tr>
+      <tr><td>The orbit is about 11.4 star-radii across (a/R★)</td><td><span class="tag der">Derived</span></td><td>Transit model fit; depends on the limb-darkening law and the baseline model</td></tr>
+      <tr><td>Gravity follows F = GMm/r² at this distance</td><td><span class="tag ass">Assumed</span></td><td>Newton (1687); tested indirectly here</td></tr>
+      <tr><td>The orbit is circular, and the planet's mass is negligible</td><td><span class="tag ass">Assumed</span></td><td>Catalogue eccentricity ≈ 0; planet mass ≈ 0.03% of the star's</td></tr>
+      <tr><td>The star's mean density is about 1.7–1.85 g/cm³</td><td><span class="tag der">Derived</span></td><td>ρ★ = 3π(a/R★)³/(GP²)</td></tr>
+      <tr><td>The star's radius is 0.90–0.94 R☉, and its mass 0.91–0.93 M☉</td><td><span class="tag obs">Observed</span> + <span class="tag der">Derived</span></td><td>Spectroscopy and stellar models (Faedi 2011; Mancini 2018)</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section id="defend">
+  <div class="wrap narrow">
+    <div class="exhibit"><span class="num">DEFEND IT</span></div>
+    <h2>Your turn: interpret and defend</h2>
+    <p>Write your answers here (they stay in your browser only). Then try to convince someone who disagrees.</p>
+    <div class="qs">
+      <div class="q"><b>Do these observations support Newton's law of gravitation, or only fail to contradict it?</b> Is there a difference? What result would have <i>contradicted</i> it?<textarea data-k="p1"></textarea></div>
+      <div class="q"><b>Our four density values disagree by more than their error bars.</b> Does that mean Newton is wrong, our error bars are wrong, or something else? Use Exhibit A to argue your case.<textarea data-k="p2"></textarea></div>
+      <div class="q"><b>In Exhibit A, set b to 0.2 and then find the a/R★ that fits best.</b> Now set b to 0.6. What does this tell you about how confidently we know the star's density?<textarea data-k="p3"></textarea></div>
+      <div class="q"><b>Why might "same paper" points agree so well?</b> Should a scientist trust agreement that is too good? How would you check one of those papers?<textarea data-k="p4"></textarea></div>
+      <div class="q"><b>In the Orbit Lab, can the TRAPPIST-1 catalogue values be used to <i>test</i> Newton?</b> Hint: the published orbits came from a computer model that already assumed Newton's gravity. What would be a fair test?<textarea data-k="p5"></textarea></div>
+      <div class="q"><b>WASP-39 is about 700 light-years away.</b> Which single number in this whole chain would you most want to measure better, and why?<textarea data-k="p6"></textarea></div>
+    </div>
+  </div>
+</section>
+
+<section id="next">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">WHAT WOULD YOU INVESTIGATE NEXT?</span></div>
+    <h2>Unanswered questions to take to your own AI research partner</h2>
+    <div class="grid2">
+      <div>
+        <ul>
+          <li><b>Eclipse timing.</b> JWST programme 2783 observed WASP-39 with MIRI. Does the eclipse happen exactly half an orbit after the transit, as a circular orbit requires?</li>
+          <li><b>Transit-timing variations.</b> The TRAPPIST-1 planets tug on each other, so their transits arrive minutes early or late. Can you fit a few JWST TRAPPIST-1 transits and detect this?</li>
+          <li><b>Colour-dependent size.</b> WASP-39 b looks slightly bigger at some wavelengths (compare the Rp/R★ values for each instrument). That's how JWST found carbon dioxide in its atmosphere. Can you see it in our numbers?</li>
+          <li><b>Is the step a tilt event?</b> Find JWST documentation on mirror tilt events and check whether the G395H jump fits the description.</li>
+          <li><b>Tidal decay.</b> Some hot Jupiters (WASP-12 b, for example) are spiralling inwards. Is WASP-39 b's period changing?</li>
+        </ul>
+      </div>
+      <div>
+        <p><b>Recreate this investigation.</b> Paste the original prompt into the AI agent of your choice. You'll probably get a different investigation, and that's the point.</p>
+        <div class="prompt" id="promptText">/*PROMPT*/</div>
+        <div class="btns"><button id="copyPrompt">Copy prompt</button><a class="btn" href="curiosity-lab-physics.html" download>Download this page (works offline)</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sources">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">SOURCES &amp; REPRODUCIBILITY</span></div>
+    <h2>Check everything</h2>
+    <div class="grid2">
+      <div>
+        <h3>Observations (direct)</h3>
+        <ul class="note" id="srcFiles"></ul>
+        <p class="note">Download any file at <code>https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:JWST/product/&lt;filename&gt;</code>. JWST Early Release Science programme 1366 (PI N. Batalha). Data retrieved 9 December 2026.</p>
+        <h3>Catalogues</h3>
+        <ul class="note">
+          <li>NASA Exoplanet Archive, Planetary Systems (PS) and Composite Parameters (PSCompPars) tables, queried via TAP on 9 Dec 2026. <a href="https://exoplanetarchive.ipac.caltech.edu/">exoplanetarchive.ipac.caltech.edu</a></li>
+          <li>JWST programme IDs for each star: MAST CAOM position search (radius 0.01°), time-series products only.</li>
+        </ul>
+        <h3>Papers</h3>
+        <ul class="note">
+          <li>Newton, I. (1687). <i>Philosophiæ Naturalis Principia Mathematica.</i></li>
+          <li>Seager, S. &amp; Mallén-Ornelas, G. (2003). ApJ 585, 1038: transit-derived stellar density.</li>
+          <li>Faedi, F. et al. (2011). A&amp;A 531, A40: discovery of WASP-39 b, stellar parameters.</li>
+          <li>Mancini, L. et al. (2018). A&amp;A 613, A41: WASP-39 stellar parameters.</li>
+          <li>JWST Transiting Exoplanet Community ERS Team (2023). Nature 614, 649. Also Rustamkulov et al., Alderson et al., Ahrer et al., Feinstein et al. (2023), Nature 614.</li>
+          <li>Carter, A. L. et al. (2024). Nature Astronomy 8, 1008: benchmark JWST spectrum of WASP-39 b.</li>
+          <li>Agol, E. et al. (2021). Planetary Science Journal 2, 1: TRAPPIST-1 masses and orbits.</li>
+          <li>Kipping, D. (2013). MNRAS 435, 2152: limb-darkening parameterisation used in the fit.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Reproduce the numbers</h3>
+        <p class="note">The Python scripts and raw files are in <code>data/physics/</code> next to this page. The key calculation:</p>
+        <div class="prompt">G   = 6.674e-11                  # m³ kg⁻¹ s⁻²
+P   = 4.05528 * 86400            # orbital period [s]   (Exhibit B)
+aR  = 11.39                      # a / R★               (Exhibit A)
+rho = 3*pi*aR**3 / (G*P**2)      # kg m⁻³
+print(rho/1000)                  # → ≈ 1.70 g/cm³
+
+# mass, if R★ = 0.939 R☉ (Mancini et al. 2018)
+R   = 0.939 * 6.957e8
+M   = rho * 4/3*pi*R**3 / 1.989e30
+print(M)                         # → ≈ 1.00 M☉</div>
+        <h3>The 39-star survey</h3>
+        <div class="tablewrap" style="max-height:360px;overflow:auto"><table id="survTable"></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">The Curiosity Lab · Experiment 001 · Physics. An investigation built with an AI research partner from public data. Every calculation can be checked, and some are probably imperfect. <a href="../index.html">Back to the Lab</a>.</div></footer>
+<div class="tip" id="tip"></div>
+
+<script>
+const D=/*DATA*/;
+const G=6.674e-11, RHO_SUN=1.408;
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function fmt(x,d=2){return Number(x).toFixed(d)}
+const tip=$("#tip");
+function showTip(ev,html){tip.innerHTML=html;tip.style.opacity=1;const x=Math.min(ev.clientX+14,innerWidth-310);tip.style.left=x+"px";tip.style.top=(ev.clientY+14)+"px"}
+function hideTip(){tip.style.opacity=0}
+
+/* ---------- generic chart ---------- */
+function chart(svg,{W,H,m={l:58,r:16,t:16,b:44},x,y,xlog,ylog,xl,yl,xticks,yticks,dark}){
+  svg.innerHTML="";
+  const iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const tx=v=>xlog?Math.log10(v):v, ty=v=>ylog?Math.log10(v):v;
+  const sx=v=>m.l+(tx(v)-tx(x[0]))/(tx(x[1])-tx(x[0]))*iw;
+  const sy=v=>m.t+ih-(ty(v)-ty(y[0]))/(ty(y[1])-ty(y[0]))*ih;
+  const ax=el("g",{class:"axis"},svg);
+  const col=dark?"#2b3954":"var(--rule)", tcol=dark?"#9aa3b5":"var(--ink3)";
+  (xticks||[]).forEach(v=>{el("line",{x1:sx(v),x2:sx(v),y1:m.t,y2:m.t+ih,stroke:col,"stroke-dasharray":"2 3"},ax);const t=el("text",{x:sx(v),y:m.t+ih+16,"text-anchor":"middle",fill:tcol},ax);t.textContent=typeof v==="number"&&xlog?v:v});
+  (yticks||[]).forEach(v=>{el("line",{x1:m.l,x2:m.l+iw,y1:sy(v),y2:sy(v),stroke:col,"stroke-dasharray":"2 3"},ax);const t=el("text",{x:m.l-8,y:sy(v)+4,"text-anchor":"end",fill:tcol},ax);t.textContent=v});
+  el("rect",{x:m.l,y:m.t,width:iw,height:ih,fill:"none",stroke:col},ax);
+  if(xl){const t=el("text",{x:m.l+iw/2,y:H-6,"text-anchor":"middle",fill:tcol,"font-size":12},ax);t.textContent=xl}
+  if(yl){const t=el("text",{x:14,y:m.t+ih/2,"text-anchor":"middle",fill:tcol,"font-size":12,transform:`rotate(-90 14 ${m.t+ih/2})`},ax);t.textContent=yl}
+  const g=el("g",{},svg);
+  return {sx,sy,g,m,iw,ih};
+}
+function ticks(a,b,n){const step=Math.pow(10,Math.floor(Math.log10((b-a)/n)));const err=(b-a)/n/step;const s=step*(err>=5?10:err>=2?5:err>=1.5?2:1);const out=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-12;v+=s)out.push(+v.toFixed(10));return out}
+
+/* ---------- transit model (numerical, quadratic limb darkening) ---------- */
+const NR=260, RG=Array.from({length:NR},(_,i)=>(i+.5)/NR);
+function tflux(z,p,u1,u2){
+  let blocked=0,total=0;
+  for(const r of RG){const mu=Math.sqrt(1-r*r);const I=1-u1*(1-mu)-u2*(1-mu)**2;total+=I*2*Math.PI*r;
+    let a=0;if(z<1e-9){a=r<p?Math.PI:0}else{const c=(r*r+z*z-p*p)/(2*r*z);a=c<=-1?Math.PI:c>=1?0:Math.acos(c)}
+    blocked+=I*2*r*a}
+  return 1-blocked/total}
+function zsep(th,P,aR,b){const inc=Math.acos(Math.min(b/aR,1));const ph=2*Math.PI*(th/24)/P;if(Math.cos(ph)<0)return 99;return aR*Math.sqrt(Math.sin(ph)**2+(Math.cos(inc)*Math.cos(ph))**2)}
+const rhoOf=(aR,P)=>3*Math.PI*aR**3/(G*(P*86400)**2)/1000;
+
+/* ---------- Exhibit A ---------- */
+const W39=D.w39, P=W39.P;
+let cur=0, raw=false, par={};
+const ib=$("#instBtns");
+W39.sets.forEach((s,i)=>{const b=document.createElement("button");b.textContent=`${s.name} · ${s.wl}`;b.onclick=()=>{cur=i;setBest();drawLC();[...ib.children].forEach((c,j)=>c.classList.toggle("on",j===i))};ib.appendChild(b)});
+ib.children[0].classList.add("on");
+function setBest(){const s=W39.sets[cur];par={aR:s.aR,b:s.b,p:s.rp};syncSliders()}
+function syncSliders(){$("#sA").value=par.aR;$("#sB").value=par.b;$("#sP").value=par.p}
+["sA","sB","sP"].forEach(id=>$("#"+id).addEventListener("input",()=>{par={aR:+$("#sA").value,b:+$("#sB").value,p:+$("#sP").value};drawLC()}));
+$("#rawBtn").onclick=()=>{raw=!raw;$("#rawBtn").classList.toggle("on",raw);$("#rawBtn").textContent=raw?"Show detrended":"Show raw (as recorded)";drawLC()};
+$("#bestBtn").onclick=()=>{setBest();drawLC()};
+function chi2(s,pr){let c=0;for(let i=0;i<s.bin_t.length;i++){const m=tflux(zsep(s.bin_t[i],P,pr.aR,pr.b),pr.p,s.u1,s.u2);c+=(s.bin_f[i]-m)**2}return Math.sqrt(c/s.bin_t.length)*1e6}
+function drawLC(){
+  const s=W39.sets[cur]; const ys=raw?s.raw_f:s.bin_f;
+  let lo=Math.min(...ys),hi=Math.max(...ys);const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
+  const c=chart($("#lcChart"),{W:720,H:400,x:[-4.2,4.2],y:[lo,hi],xl:"Hours from mid-transit",yl:raw?"Brightness (normalised, raw)":"Brightness (baseline removed)",xticks:[-4,-3,-2,-1,0,1,2,3,4],yticks:ticks(lo,hi,6).map(v=>+v.toFixed(3))});
+  if(raw&&s.step_hr!=null){el("line",{x1:c.sx(s.step_hr),x2:c.sx(s.step_hr),y1:c.m.t,y2:c.m.t+c.ih,stroke:"var(--plum)","stroke-dasharray":"4 3"},c.g);const t=el("text",{x:c.sx(s.step_hr)+6,y:c.m.t+16,fill:"var(--plum)","font-size":12},c.g);t.textContent="sudden step in the raw data"}
+  s.bin_t.forEach((t,i)=>{const cy=c.sy(ys[i]);if(!raw)el("line",{x1:c.sx(t),x2:c.sx(t),y1:c.sy(ys[i]-s.bin_e[i]),y2:c.sy(ys[i]+s.bin_e[i]),stroke:"#9ca3af"},c.g);el("circle",{cx:c.sx(t),cy,r:2.6,fill:"var(--accent2)","fill-opacity":.8},c.g)});
+  if(!raw){
+    let d="",db="";for(let k=0;k<=240;k++){const t=-4.2+8.4*k/240;const f=tflux(zsep(t,P,par.aR,par.b),par.p,s.u1,s.u2);d+=(k?"L":"M")+c.sx(t).toFixed(1)+","+c.sy(f).toFixed(1)}
+    for(let k=0;k<=240;k++){const t=-4.2+8.4*k/240;const f=tflux(zsep(t,P,s.aR,s.b),s.rp,s.u1,s.u2);db+=(k?"L":"M")+c.sx(t).toFixed(1)+","+c.sy(f).toFixed(1)}
+    el("path",{d:db,fill:"none",stroke:"var(--ink3)","stroke-width":1,"stroke-dasharray":"3 3"},c.g);
+    el("path",{d,fill:"none",stroke:"var(--accent)","stroke-width":2.4},c.g);
+  }
+  $("#lcNote").innerHTML=raw?`Raw white-light flux from <code>${s.file}</code>, divided by its median and averaged in 4-minute bins. The slow drift comes from the instrument, not the star.`:
+    `<span style="color:var(--accent)">━</span> your model &nbsp; <span style="color:var(--ink3)">┄</span> best fit &nbsp;·&nbsp; ${s.npts} measurements, per-point scatter ${Math.round(s.sig_ppm)} ppm. Best fit: a/R★ = ${fmt(s.aR,3)} ± ${fmt(s.aRe,3)}, b = ${fmt(s.b,3)}, Rp/R★ = ${fmt(s.rp,4)}.`;
+  $("#vA").textContent=fmt(par.aR,2);$("#vB").textContent=fmt(par.b,3);$("#vP").textContent=fmt(par.p,4);
+  $("#chi").textContent=Math.round(chi2(s,par))+" ppm";$("#chiBest").textContent=Math.round(chi2(s,{aR:s.aR,b:s.b,p:s.rp}))+" ppm";
+  const inc=Math.acos(par.b/par.aR);const arg=Math.sqrt(Math.max((1+par.p)**2-par.b**2,0))/(par.aR*Math.sin(inc));
+  $("#dur").textContent=fmt(P*24/Math.PI*Math.asin(Math.min(arg,1)),2)+" h";
+  $("#rhoLive").innerHTML=fmt(rhoOf(par.aR,P),2)+" g/cm³<small>The Sun is 1.41. Spectroscopy says about 1.56–1.83 for this star.</small>";
+  drawGeom();
+}
+function drawGeom(){
+  const g=$("#geom");g.innerHTML="";
+  const defs=el("defs",{},g);const rg=el("radialGradient",{id:"ld"},defs);
+  [[0,"#fff7e0"],[.7,"#ffd88a"],[1,"#e8913a"]].forEach(([o,c])=>el("stop",{offset:o,"stop-color":c},rg));
+  const R=70,cx=150,cy=85;el("circle",{cx,cy,r:R,fill:"url(#ld)"},g);
+  const y=cy+par.b*R;el("line",{x1:0,x2:300,y1:y,y2:y,stroke:"var(--ink3)","stroke-dasharray":"3 3"},g);
+  el("circle",{cx:cx-R*.35,cy:y,r:par.p*R,fill:"#1c1b19"},g);
+  const t=el("text",{x:6,y:14,"font-size":11,fill:"var(--ink3)"},g);t.textContent="Path of the planet across the star (to scale)";
+}
+setBest();drawLC();
+
+/* ---------- Exhibit B ---------- */
+const T=W39.sets.map(s=>({t:s.t0,e:s.t0e,n:s.epoch,name:s.name}));
+function mjdDate(m){return new Date((m-40587)*864e5)}
+function drawClock(){
+  const Pg=+$("#sPer").value;$("#vPer").textContent=Pg.toFixed(5)+" days";
+  const oc=T.map(o=>(o.t-(T[0].t+o.n*Pg))*1440);
+  const lim=Math.max(30,...oc.map(Math.abs))*1.15;
+  const c=chart($("#ocChart"),{W:520,H:300,x:[-0.5,5.5],y:[-lim,lim],xl:"Orbits since first JWST transit (10 July 2022)",yl:"Early / late (minutes)",xticks:[0,1,2,3,4,5],yticks:ticks(-lim,lim,6)});
+  el("line",{x1:c.sx(-.5),x2:c.sx(5.5),y1:c.sy(0),y2:c.sy(0),stroke:"var(--ink)"},c.g);
+  T.forEach((o,i)=>{el("circle",{cx:c.sx(o.n),cy:c.sy(oc[i]),r:6,fill:"var(--accent)"},c.g);const t=el("text",{x:c.sx(o.n)+9,y:c.sy(oc[i])+4,"font-size":11,fill:"var(--ink2)"},c.g);t.textContent=o.name});
+  let rows="<tr><th>Date (UTC)</th><th>Instrument</th><th class=num>Orbit #</th><th class=num>Off by</th></tr>";
+  T.forEach((o,i)=>{const d=mjdDate(o.t);rows+=`<tr><td>${d.toISOString().slice(0,16).replace("T"," ")}</td><td>${o.name}</td><td class=num>${o.n}</td><td class=num>${oc[i]>=0?"+":""}${oc[i].toFixed(1)} min</td></tr>`});
+  $("#clockTable").innerHTML=rows;
+}
+$("#sPer").value=4.050;$("#sPer").addEventListener("input",drawClock);drawClock();
+$("#perBest").innerHTML=`P = ${W39.P.toFixed(5)} ± ${W39.Pe.toFixed(5)} days<small>Published value (Carter et al. 2024): 4.0552842 days</small>`;
+$("#perNote").innerHTML=`Mid-transit times are measured to about ${Math.round(Math.min(...T.map(o=>o.e))*86400)}–${Math.round(Math.max(...T.map(o=>o.e))*86400)} seconds. JWST missed orbits 1 and 2, but that doesn't matter: the clock keeps ticking.`;
+$("#clockDoubt").textContent=`After the best straight-line fit, the four times still scatter by ${W39.oc_s.map(v=>(v>0?"+":"")+v.toFixed(0)+" s").join(", ")}. That's more than their stated uncertainties allow (χ² = ${W39.chi2.toFixed(0)} for 2 degrees of freedom), so we inflated the period's error bar. It could be imperfect timing uncertainties, instrument systematics, or a real (but tiny) timing wobble. With only four points we can't tell.`;
+
+/* ---------- Exhibit C ---------- */
+const spec=[{n:"Faedi et al. 2011",M:.93,Me:.03,R:.895,Re:.023},{n:"Mancini et al. 2018",M:.913,Me:.047,R:.939,Re:.022}].map(s=>{const r=s.M/s.R**3*RHO_SUN;return{...s,rho:r,rhoe:r*Math.hypot(s.Me/s.M,3*s.Re/s.R)}});
+const rws=W39.sets.map(s=>1/s.rhoe**2);const rhoMean=W39.sets.reduce((a,s,i)=>a+s.rho*rws[i],0)/rws.reduce((a,b)=>a+b,0);
+(function(){
+  const rows=[...W39.sets.map(s=>({n:"JWST "+s.name,v:s.rho,e:s.rhoe,c:"var(--accent)"})),...spec.map(s=>({n:s.n,v:s.rho,e:s.rhoe,c:"var(--accent2)"})),{n:"The Sun (for scale)",v:1.408,e:0,c:"var(--gold)"}];
+  const c=chart($("#rhoChart"),{W:520,H:330,m:{l:150,r:20,t:14,b:44},x:[1.2,2.1],y:[rows.length,0],xl:"Mean density of the star (g/cm³)",xticks:[1.2,1.4,1.6,1.8,2.0],yticks:[]});
+  rows.forEach((r,i)=>{const y=c.sy(i+.5);el("line",{x1:c.sx(r.v-r.e),x2:c.sx(r.v+r.e),y1:y,y2:y,stroke:r.c,"stroke-width":2},c.g);el("circle",{cx:c.sx(r.v),cy:y,r:5.5,fill:r.c},c.g);const t=el("text",{x:c.m.l-8,y:y+4,"text-anchor":"end","font-size":11.5,fill:"var(--ink2)"},c.g);t.textContent=r.n});
+})();
+function drawMass(){const R=+$("#sR").value;$("#vR").textContent=R.toFixed(3)+" R☉";const M=rhoMean/RHO_SUN*R**3;$("#massOut").innerHTML=M.toFixed(2)+" solar masses<small>Mean JWST density "+rhoMean.toFixed(2)+" g/cm³ (weighted average of four instruments)</small>"}
+$("#sR").value=.939;$("#sR").addEventListener("input",drawMass);drawMass();
+$("#spreadText").textContent=`Our four instruments give stellar densities of ${W39.sets.map(s=>s.rho.toFixed(2)).join(", ")} g/cm³. Their formal uncertainties are only ±${Math.min(...W39.sets.map(s=>s.rhoe)).toFixed(3)}–${Math.max(...W39.sets.map(s=>s.rhoe)).toFixed(3)}, yet the values differ by up to ${(Math.max(...W39.sets.map(s=>s.rho))-Math.min(...W39.sets.map(s=>s.rho))).toFixed(2)}. The star didn't change. Our analysis must be missing something.`;
+
+/* ---------- Exhibit D ---------- */
+const S=D.survey;let survMode="all";
+const sb=$("#survBtns");[["all","All 39 stars"],["indep","Independent sources only"],["same","Same-paper only"]].forEach(([k,l])=>{const b=document.createElement("button");b.textContent=l;b.onclick=()=>{survMode=k;[...sb.children].forEach(c=>c.classList.toggle("on",c===b));drawSurvey()};sb.appendChild(b)});sb.children[0].classList.add("on");
+function drawSurvey(){
+  const pts=S.filter(o=>survMode==="all"||(survMode==="same")===o.same);
+  const c=chart($("#survChart"),{W:520,H:470,x:[.15,150],y:[.15,150],xlog:1,ylog:1,xl:"Density from the star's spectrum + models (g/cm³)",yl:"Density from Newton + transit (g/cm³)",xticks:[.2,.5,1,2,5,10,20,50,100],yticks:[.2,.5,1,2,5,10,20,50,100]});
+  el("line",{x1:c.sx(.15),y1:c.sy(.15),x2:c.sx(150),y2:c.sy(150),stroke:"var(--ink)","stroke-width":1},c.g);
+  const t=el("text",{x:c.sx(.3),y:c.sy(.42),"font-size":11,fill:"var(--ink2)",transform:`rotate(-45 ${c.sx(.3)} ${c.sy(.42)})`},c.g);t.textContent="Newton predicts: on this line";
+  pts.forEach(o=>{const x=c.sx(o.rho_s),y=c.sy(o.rho_t);
+    if(o.rho_se)el("line",{x1:c.sx(Math.max(o.rho_s-o.rho_se,.16)),x2:c.sx(o.rho_s+o.rho_se),y1:y,y2:y,stroke:"#b8b0a0"},c.g);
+    if(o.rho_te)el("line",{x1:x,x2:x,y1:c.sy(Math.max(o.rho_t-o.rho_te,.16)),y2:c.sy(o.rho_t+o.rho_te),stroke:"#b8b0a0"},c.g);
+    const dot=el("circle",{cx:x,cy:y,r:o.pl.startsWith("WASP-39")?7:5,fill:o.same?"var(--card)":"var(--accent)",stroke:o.same?"var(--ink3)":"var(--accent)","stroke-width":1.5,style:"cursor:pointer"},c.g);
+    const h=()=>`<b>${o.pl.replace(/ [a-z]$/,"")}</b><br>Newton+transit: ${o.rho_t.toFixed(2)}${o.rho_te?" ± "+o.rho_te.toFixed(2):""} g/cm³<br>Spectrum: ${o.rho_s.toFixed(2)}${o.rho_se?" ± "+o.rho_se.toFixed(2):""} g/cm³<br>Off by: ${o.z==null?"n/a":o.z.toFixed(2)+"σ"}<br><span style="opacity:.75">a/R★: ${o.ref_aR}<br>M★, R★: ${o.ref_M}<br>JWST programmes: ${o.jwst.join(", ")}</span>`;
+    dot.addEventListener("mousemove",e=>showTip(e,h()));dot.addEventListener("mouseleave",hideTip);dot.addEventListener("click",e=>showTip(e,h()));
+  });
+}
+drawSurvey();
+(function(){
+  const c=chart($("#zChart"),{W:520,H:230,m:{l:110,r:16,t:10,b:40},x:[-3.2,3.2],y:[2,0],xl:"Disagreement (σ)",xticks:[-3,-2,-1,0,1,2,3],yticks:[]});
+  el("rect",{x:c.sx(-1),y:c.m.t,width:c.sx(1)-c.sx(-1),height:c.ih,fill:"var(--paper2)"},c.g);
+  [["same","Same paper",0],["indep","Independent",1]].forEach(([k,l,row])=>{
+    const zs=S.filter(o=>(k==="same")===o.same&&o.z!=null);
+    const y0=c.sy(row+.5);const t=el("text",{x:c.m.l-8,y:y0+4,"text-anchor":"end","font-size":12,fill:"var(--ink2)"},c.g);t.textContent=`${l} (${zs.length})`;
+    zs.forEach((o,i)=>{const jitter=((i*37)%11-5)*3;const cx=c.sx(Math.max(-3.1,Math.min(3.1,o.z)));const d=el("circle",{cx,cy:y0+jitter,r:4.5,fill:k==="same"?"var(--card)":"var(--accent)",stroke:k==="same"?"var(--ink3)":"var(--accent)","stroke-width":1.3},c.g);
+      d.addEventListener("mousemove",e=>showTip(e,`<b>${o.pl.replace(/ [a-z]$/,"")}</b>: ${o.z.toFixed(2)}σ`));d.addEventListener("mouseleave",hideTip)});
+  });
+  const med=a=>{a=[...a].sort((x,y)=>x-y);return a[Math.floor(a.length/2)]};
+  const ms=med(S.filter(o=>o.same&&o.z!=null).map(o=>Math.abs(o.z))), mi=med(S.filter(o=>!o.same&&o.z!=null).map(o=>Math.abs(o.z)));
+  $("#zFinding").innerHTML=`<span class="tag int">Interpretation</span> Every star agrees with Newton within about 3σ. But look at the <i>same-paper</i> row: half its stars are off by less than ${ms.toFixed(2)}σ, while honest random errors would put the halfway mark near 0.67σ. The independent pairs (halfway mark ${mi.toFixed(2)}σ) behave much more like real, independent measurements. Agreement that's too good is a warning sign. See <a href="#doubts">Doubts</a>.`;
+})();
+(function(){let r="<tr><th>Planet</th><th class=num>P (d)</th><th class=num>ρ transit</th><th class=num>ρ star</th><th class=num>σ</th><th>Sources</th></tr>";
+  S.forEach(o=>{r+=`<tr><td>${o.pl}</td><td class=num>${o.P.toFixed(3)}</td><td class=num>${o.rho_t.toFixed(2)}</td><td class=num>${o.rho_s.toFixed(2)}</td><td class=num>${o.z==null?"–":o.z.toFixed(2)}</td><td><a href="${o.url_aR}" target="_blank" rel="noopener">${o.ref_aR}</a>${o.same?"":` / <a href="${o.url_M}" target="_blank" rel="noopener">${o.ref_M}</a>`}</td></tr>`});
+  $("#survTable").innerHTML=r})();
+$("#srcFiles").innerHTML=W39.sets.map(s=>`<li><span class="tag obs">Observed</span><code>${s.file}</code>: ${s.name}, ${s.wl}, ${s.npts} points used</li>`).join("");
+
+/* ---------- Exhibit E ---------- */
+const T1=D.t1, M0=0.0898, MSUN=1.98847e30, AU=1.495978707e11;
+const cv=$("#orbitCanvas"),cx=cv.getContext("2d");let Mass=M0, simT=0, last=performance.now();
+const pal=["#f4a261","#e9c46a","#90be6d","#43aa8b","#4d908e","#577590","#b392ac"];
+const Ppred=a=>2*Math.PI*Math.sqrt((a*AU)**3/(G*Mass*MSUN))/86400;
+function drawT1Table(){let r="<tr><th>Planet</th><th class=num>a (au)</th><th class=num>Observed P</th><th class=num>Newton P</th></tr>";
+  T1.forEach((p,i)=>{const pp=Ppred(p.a);const off=(pp/p.P-1)*100;r+=`<tr><td><span style="color:${pal[i]}">●</span> ${p.n.split(" ")[1]}</td><td class=num>${p.a.toFixed(4)}</td><td class=num>${p.P.toFixed(3)} d</td><td class=num style="color:${Math.abs(off)>2?"#fca5a5":"#bef264"}">${pp.toFixed(3)} d</td></tr>`});
+  $("#t1Table").innerHTML=r;$("#vM").textContent=Mass.toFixed(4)+" M☉ ("+(Mass/M0*100).toFixed(0)+"%)"}
+$("#sM").value=M0;$("#sM").addEventListener("input",()=>{Mass=+$("#sM").value;drawT1Table()});$("#mReset").onclick=()=>{Mass=M0;$("#sM").value=M0;drawT1Table()};
+$("#sSpd").addEventListener("input",()=>$("#vSpd").textContent=(+$("#sSpd").value).toFixed(1)+" days per second");$("#vSpd").textContent="1.5 days per second";
+function frame(now){const dt=Math.min((now-last)/1000,.1);last=now;simT+=dt*(+$("#sSpd").value);
+  const W=cv.width,H=cv.height,c=W/2,sc=(W/2-40)/T1[6].a;cx.clearRect(0,0,W,H);
+  const gr=cx.createRadialGradient(c,c,0,c,c,26);gr.addColorStop(0,"#ffd6a0");gr.addColorStop(1,"#c2410c");cx.fillStyle=gr;cx.beginPath();cx.arc(c,c,18,0,7);cx.fill();
+  T1.forEach((p,i)=>{const r=p.a*sc;cx.strokeStyle="rgba(255,255,255,.12)";cx.lineWidth=1.5;cx.beginPath();cx.arc(c,c,r,0,7);cx.stroke();
+    const th=2*Math.PI*simT/p.P+i*.9, tp=2*Math.PI*simT/Ppred(p.a)+i*.9;
+    cx.strokeStyle=pal[i];cx.lineWidth=2.5;cx.globalAlpha=.75;cx.beginPath();cx.arc(c+r*Math.cos(tp),c-r*Math.sin(tp),15,0,7);cx.stroke();cx.globalAlpha=1;
+    cx.fillStyle=pal[i];cx.beginPath();cx.arc(c+r*Math.cos(th),c-r*Math.sin(th),9+p.r*3,0,7);cx.fill();
+    cx.fillStyle="rgba(255,255,255,.65)";cx.font="22px "+getComputedStyle(document.body).fontFamily;cx.fillText(p.n.split(" ")[1],c+r*Math.cos(th)+16,c-r*Math.sin(th)-12)});
+  cx.fillStyle="rgba(255,255,255,.55)";cx.font="22px sans-serif";cx.fillText("day "+simT.toFixed(1),24,40);cx.fillText("● real planet   ○ Newton's prediction",24,H-24);
+  requestAnimationFrame(frame)}
+drawT1Table();requestAnimationFrame(frame);
+(function(){const c=chart($("#keplerChart"),{W:520,H:300,x:[.01,.08],y:[1,25],xlog:1,ylog:1,xl:"Orbit size a (au, log scale)",yl:"Period P (days, log scale)",xticks:[.01,.02,.04,.08],yticks:[1,2,5,10,20],dark:1});
+  const lx=T1.map(p=>Math.log10(p.a)),ly=T1.map(p=>Math.log10(p.P));const mx=lx.reduce((a,b)=>a+b)/7,my=ly.reduce((a,b)=>a+b)/7;
+  const slope=lx.reduce((s,x,i)=>s+(x-mx)*(ly[i]-my),0)/lx.reduce((s,x)=>s+(x-mx)**2,0);
+  const f=a=>10**(my+1.5*(Math.log10(a)-mx));el("line",{x1:c.sx(.01),y1:c.sy(f(.01)),x2:c.sx(.08),y2:c.sy(f(.08)),stroke:"#e8e4da","stroke-dasharray":"4 4"},c.g);
+  T1.forEach((p,i)=>el("circle",{cx:c.sx(p.a),cy:c.sy(p.P),r:6,fill:pal[i]},c.g));
+  const ratios=T1.slice(1).map((p,i)=>(p.P/T1[i].P).toFixed(3));
+  $("#keplerNote").innerHTML=`Newton predicts P² ∝ a³, a straight line of slope exactly 1.5 on this log-log plot (dashed). Fitted slope: <b>${slope.toFixed(4)}</b>. <span class="tag ass">Caution</span> These distances come from Agol et al. (2021), whose model already assumed Newton's gravity, so this perfect line is partly built in. Neighbouring period ratios: ${ratios.join(", ")}. Close to 8:5, 5:3, 3:2, 3:2, 4:3, 3:2. Why might gravity lock planets into such ratios?`})();
+
+/* ---------- hero starfield ---------- */
+(function(){const c=$("#heroCanvas"),x=c.getContext("2d");function rs(){c.width=c.offsetWidth*devicePixelRatio;c.height=c.offsetHeight*devicePixelRatio;draw()}
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  function draw(){seed=7;x.clearRect(0,0,c.width,c.height);for(let i=0;i<260;i++){const a=rnd()*.8+.1;x.fillStyle=`rgba(255,246,220,${a*.7})`;x.beginPath();x.arc(rnd()*c.width,rnd()*c.height,rnd()*1.3*devicePixelRatio,0,7);x.fill()}
+    // a real light curve drawn faintly across the sky (NIRISS SOSS)
+    const s=W39.sets[2];x.strokeStyle="rgba(247,212,136,.55)";x.lineWidth=2*devicePixelRatio;x.beginPath();
+    s.bin_t.forEach((t,i)=>{const X=c.width*(.5+t/9),Y=c.height*(.9-(s.bin_f[i]-1)*5);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();
+    x.fillStyle="rgba(247,212,136,.6)";x.font=`${11*devicePixelRatio}px ui-monospace,monospace`;x.fillText("JWST NIRISS · WASP-39 b · "+mjdDate(s.t0).toISOString().slice(0,10)+" · real data",c.width*.06,c.height*.97)}
+  addEventListener("resize",rs);rs()})();
+
+/* ---------- notes & prompt ---------- */
+document.querySelectorAll("textarea[data-k]").forEach(t=>{const k="cl-phys-"+t.dataset.k;try{t.value=localStorage.getItem(k)||""}catch(e){}t.addEventListener("input",()=>{try{localStorage.setItem(k,t.value)}catch(e){}})});
+$("#copyPrompt").onclick=()=>{navigator.clipboard.writeText($("#promptText").innerText).then(()=>{$("#copyPrompt").textContent="Copied ✓";setTimeout(()=>$("#copyPrompt").textContent="Copy prompt",1600)})};
+</script>
+</body>
+</html>

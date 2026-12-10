@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A century that transformed Asia, 1200–1300 · The Curiosity Lab</title>
+<meta name="claude:search" content="An interactive history investigation of Asia from 1200 to 1300, centred on the Mongol Empire. Students travel through time on a map without invented borders, explore a web of connections between sourced events, compare 1200 with 1300, sort evidence into their own argument and weigh competing interpretations. Like a museum timeline crossed with a debate workbook.">
+<meta name="description" content="Travel through Asia from 1200 to 1300: an interactive map, a web of connections and competing interpretations. Build your own evidence-based argument.">
+<style>/*CSS*/</style>
+<style>
+:root{--sea:#d3dad3;--land:#f4efe3;--coast:#b3a993;--c-pol:#7e3a6b;--c-war:#b42318;--c-trade:#a16207;--c-know:#1f5f8b;--c-rel:#3f6212;--c-pop:#c2410c}
+.hero-h{padding:70px 0 40px;position:relative;overflow:hidden}
+.hero-h svg.bg{position:absolute;right:-18%;top:20px;width:70%;opacity:.4;pointer-events:none}
+@media (max-width:820px){.hero-h svg.bg{width:150%;right:-30%;opacity:.25}}
+.hero-h .wrap{position:relative}
+.maplayout{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+@media (max-width:980px){.maplayout{grid-template-columns:1fr}}
+.maplayout>*{min-width:0}
+.mapbox{background:var(--sea);border:1px solid var(--rule);border-radius:10px;overflow:hidden;position:relative}
+.mapscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:700px){#map{min-width:720px}.yearbig{font-size:2rem}.maphint{display:block!important}}
+#map{display:block;width:100%;height:auto}
+.land{fill:var(--land);stroke:var(--coast);stroke-width:.6}
+.yearbig{position:absolute;left:16px;top:10px;font:600 clamp(2rem,6vw,3.6rem)/1 var(--serif);color:rgba(28,27,25,.75);pointer-events:none}
+.ctrlbar{display:flex;align-items:center;gap:12px;margin:10px 0 0;flex-wrap:wrap}
+.ctrlbar input[type=range]{flex:1;min-width:180px}
+.chip{font:600 .75rem var(--sans);padding:5px 10px;border-radius:999px;border:1.5px solid currentColor;background:transparent;cursor:pointer}
+.chip.off{opacity:.35}
+.chip:hover{background:transparent;color:inherit;opacity:.8}
+#panel{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}
+#panel h3{margin-top:4px;font-size:1.35rem}
+.meta{font-size:.82rem;color:var(--ink3);margin-bottom:6px}
+.conn{display:block;width:100%;text-align:left;border:1px solid var(--rule);border-radius:8px;padding:8px 10px;margin:6px 0;background:var(--paper);font:inherit;font-size:.85rem;color:var(--ink);cursor:pointer}
+.conn:hover{background:var(--paper2);color:var(--ink)}
+.conn small{display:block;color:var(--ink3);margin-top:2px}
+.srcs{font-size:.78rem;color:var(--ink3);padding-left:18px}
+.statuskey span{margin-right:10px;white-space:nowrap}
+.mk{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.evcard{border:1px solid var(--rule);border-radius:10px;padding:14px;background:var(--card);margin-bottom:10px}
+.evcard .btns button{font-size:.75rem;padding:5px 10px}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:820px){.cols3{grid-template-columns:1fr}}
+.colhead{font:700 .75rem var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:8px 0;border-bottom:2px solid currentColor;margin-bottom:8px}
+.placed{font-size:.86rem;padding:8px 10px;border-radius:6px;background:var(--card);border:1px solid var(--rule);margin:6px 0}
+.interp{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin:14px 0;background:var(--card)}
+.interp>div{padding:16px}
+.interp>div:first-child{border-right:1px solid var(--rule)}
+.interp h4{margin:0 0 6px;font-family:var(--serif);font-size:1.05rem}
+.interp .head{grid-column:1/-1;background:var(--paper2);padding:12px 16px;border-bottom:1px solid var(--rule)}
+@media (max-width:700px){.interp{grid-template-columns:1fr}.interp>div:first-child{border-right:none;border-bottom:1px solid var(--rule)}}
+</style>
+</head>
+<body>
+<nav class="topbar"><div class="wrap">
+  <a class="brand" href="../index.html">THE CURIOSITY LAB</a>
+  <a href="#question">Question</a><a href="#travel">A · Travel the century</a><a href="#web">B · Web of connections</a><a href="#compare">C · 1200 vs 1300</a><a href="#argue">D · Build an argument</a><a href="#interpretations">Competing views</a><a href="#next">Next</a><a href="#sources">Sources</a>
+</div></nav>
+
+<header class="hero-h" id="question">
+  <svg class="bg" id="heroMap" aria-hidden="true"></svg>
+  <div class="wrap narrow">
+    <div class="kicker">Experiment 001 · History · A century that transformed Asia</div>
+    <h1>Did the Mongols connect Asia, or break it?</h1>
+    <p class="lede">In 1200, Asia was a patchwork of more than a dozen major states. By 1300, much of it was ruled by the descendants of one man from the Mongolian steppe. Merchants, monks, engineers and diseases travelled further than ever before. So did armies.</p>
+    <p class="lede">Your job isn't to memorise this century. It's to work out how its events affected each other, and then to argue about it.</p>
+    <p class="note">Every event is labelled: <span class="tag doc">Documented</span> <span class="tag int">Interpretation</span> <span class="tag dis">Disputed</span> <span class="tag unc">Uncertain</span>. Every link between events is an interpretation you can test.</p>
+  </div>
+</header>
+
+<section id="travel" style="padding-top:40px">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">EXHIBIT A</span></div>
+    <h2>Travel through the century</h2>
+    <p class="narrow">Press play, or drag through the years. Click any marker to read about the event, its sources and its possible connections. <b>No borders are drawn.</b> Thirteenth-century states rarely had fixed borders, and modern maps that draw them are guessing. Instead, labels show the approximate <i>centres</i> of power.</p>
+    <div class="maplayout">
+      <div>
+        <div class="mapbox">
+          <div class="yearbig" id="yearBig">1200</div>
+          <div class="mapscroll"><svg id="map" role="img" aria-label="Map of Asia showing events between 1200 and 1300"></svg></div>
+        </div>
+        <p class="note maphint" style="display:none;margin:6px 0 0">← Swipe the map sideways to see all of Asia →</p>
+        <div class="ctrlbar">
+          <button id="play">▶ Play</button>
+          <input type="range" id="year" min="1200" max="1300" step="1" value="1200" aria-label="Year">
+        </div>
+        <div class="ctrlbar" id="chips"></div>
+        <div class="ctrlbar">
+          <label class="note"><input type="checkbox" id="showRoutes" checked> Trade routes (schematic)</label>
+          <label class="note"><input type="checkbox" id="showPowers" checked> Centres of power</label>
+          <label class="note"><input type="checkbox" id="showAll"> Show all events at once</label>
+        </div>
+        <p class="note statuskey"><span><i class="mk" style="background:var(--ink2)"></i>documented</span><span><i class="mk" style="background:var(--ink2);box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--ink2)"></i>disputed</span><span><i class="mk" style="border:2px solid var(--ink2)"></i>uncertain / interpretation</span> · Positions are modern locations, and some sites are approximate.</p>
+      </div>
+      <aside class="card" id="panel" aria-live="polite"></aside>
+    </div>
+  </div>
+</section>
+
+<section id="web">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">EXHIBIT B</span></div>
+    <h2>A web, not a list</h2>
+    <p class="narrow">The same events arranged by <b>theme</b> (rows) and <b>time</b> (left to right). Lines are possible connections we found in the sources. Each is an <span class="tag int">interpretation</span>, and you may disagree with some. Hover or tap an event to see what it touches. Notice how often a line crosses from one theme to another, for example from trade to conquest, or from conquest to knowledge.</p>
+    <div class="card" style="overflow-x:auto">
+      <svg id="net" class="chart" style="min-width:820px" aria-label="Network of connections between events"></svg>
+    </div>
+    <p class="note" id="netStats"></p>
+  </div>
+</section>
+
+<section id="compare">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">EXHIBIT C</span></div>
+    <h2>Before and after: 1200 vs 1300</h2>
+    <div class="grid2">
+      <div class="card"><h3 style="margin-top:0">c. 1200</h3><svg id="m1200" class="chart"></svg><p class="note" id="n1200"></p></div>
+      <div class="card"><h3 style="margin-top:0">c. 1300</h3><svg id="m1300" class="chart"></svg><p class="note" id="n1300"></p></div>
+    </div>
+    <div class="grid2" style="margin-top:22px">
+      <div class="card">
+        <h3 style="margin-top:0">How many people lived in China?</h3>
+        <svg id="census" class="chart" viewBox="0 0 520 280" aria-label="Census comparison 1200 vs 1290"></svg>
+        <p class="note"><span class="tag doc">Documented</span> registered figures from the dynastic records. <span class="tag int">Modern estimate</span> figures are reconstructions that try to correct for people the registers missed. They vary widely between scholars. Source: <span id="popSrc"></span></p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0"><span class="tag dis">Disputed</span> What does the drop mean?</h3>
+        <p>The registered population fell from about <b>76 million</b> (Song + Jin, around 1200) to <b>59 million</b> (Yuan, 1290). That's a difference of about 17 million. Before you conclude anything, ask:</p>
+        <ul>
+          <li>A census counts <i>households registered for tax</i>, not people. Who had reasons to avoid being counted?</li>
+          <li>Two different states with different methods produced the 1200 figure. The Yuan, a new conquest regime, produced the 1290 figure. Are they comparable?</li>
+          <li>Decades of war in the north, flight, famine and disease are all documented. How would you estimate their scale?</li>
+          <li>The Yuan registered 87.6 million people in 1351 (same source). What does that suggest?</li>
+        </ul>
+        <p class="note">Historians disagree on how much of the fall was real and how much was under-registration (see Ho 1970, and the Cambridge History of China vol. 6).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="argue">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">EXHIBIT D</span></div>
+    <h2>Build your own argument</h2>
+    <p class="lede narrow">Did the Mongol expansion <b>make exchange across Asia easier</b>, or <b>disrupt it</b>? There's no answer key. Sort the evidence, then write your thesis.</p>
+    <div class="grid2">
+      <div id="evidence"></div>
+      <div>
+        <div class="cols3">
+          <div><div class="colhead" style="color:var(--c-rel)">Made it easier</div><div id="colF"></div></div>
+          <div><div class="colhead" style="color:var(--c-war)">Disrupted it</div><div id="colD"></div></div>
+          <div><div class="colhead" style="color:var(--ink3)">Both / unclear</div><div id="colB"></div></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <label class="ctl" for="thesis"><b style="font-family:var(--sans)">My thesis</b>: one or two sentences you could defend in class</label>
+          <textarea id="thesis" style="width:100%;min-height:90px;font:inherit;padding:10px;border:1px solid var(--rule);border-radius:6px;background:var(--paper)"></textarea>
+          <p class="note">Your sorting and thesis are saved only in this browser. A strong argument will probably need to say <i>for whom</i>, <i>where</i> and <i>when</i>. Was it the same for a Bukhara weaver in 1220 and a Quanzhou merchant in 1290?</p>
+          <div class="btns"><button id="resetArg">Clear my sorting</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="interpretations">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">COMPETING INTERPRETATIONS</span></div>
+    <h2>Where historians disagree</h2>
+    <p class="narrow">Each of these is a live question. Pick a side, find more evidence, and be ready to defend it against a classmate who picked the other.</p>
+    <div id="interpBox"></div>
+  </div>
+</section>
+
+<section id="next">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">WHAT WOULD YOU INVESTIGATE NEXT?</span></div>
+    <h2>Questions to take further, to present and to defend</h2>
+    <div class="grid2">
+      <div class="qs">
+        <div class="q"><b>Connected by force?</b> Find three exchanges of knowledge or technology on the map (try Xiangyang, Maragheh and the 'Phags-pa script). Did any of them happen <i>without</i> conquest?</div>
+        <div class="q"><b>Who was left out?</b> Delhi, Mamluk Egypt, Japan and Dai Viet all resisted the Mongols. Did resisting cut them off from the new connections, or not?</div>
+        <div class="q"><b>Climate as a historical actor.</b> Tree rings point to wet years in 1211–1225 and a wet spring in Hungary in 1242. How much weight should a historian give to climate data compared with chronicles?</div>
+        <div class="q"><b>Whose sources?</b> Most accounts of the conquests come from people who were conquered, or who served the conquerors (Juvaini, Rashid al-Din). How might that shape the picture?</div>
+        <div class="q"><b>What happens next?</b> The routes that carried merchants in the 1200s may also have carried plague in the 1340s. Is it fair to judge a century by what followed it?</div>
+      </div>
+      <div>
+        <p><b>Recreate this investigation.</b> Paste the original prompt into the AI research partner of your choice. Your investigation will look different, and comparing the two is a lesson in itself.</p>
+        <div class="prompt" id="promptText">/*PROMPT*/</div>
+        <div class="btns"><button id="copyPrompt">Copy prompt</button><a class="btn" href="curiosity-lab-history.html" download>Download this page (works offline)</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sources">
+  <div class="wrap">
+    <div class="exhibit"><span class="num">SOURCES &amp; METHOD</span></div>
+    <h2>Check everything</h2>
+    <div class="grid2">
+      <div><ol class="note" id="srcList"></ol></div>
+      <div class="note">
+        <h3>How this was made</h3>
+        <p>Events were selected and summarised by an AI research partner from standard scholarly works and translated primary sources (listed left). The number on each event points to those sources. Nothing here is a primary source itself: before relying on a detail, look it up in the cited work.</p>
+        <p><b>Dates</b> are those generally given in the cited works. Where sources disagree, the event is marked <span class="tag unc">Uncertain</span> or <span class="tag dis">Disputed</span>.</p>
+        <p><b>Places</b> are plotted at modern coordinates of the city or site. Battle sites and some capitals are approximate.</p>
+        <p><b>Centres of power</b> are labels placed at approximate political cores, not territories. We deliberately drew no borders.</p>
+        <p><b>Routes</b> are schematic sketches of well-known corridors, not traced itineraries.</p>
+        <p><b>Connections</b> are hypotheses suggested by the sources, not established causal facts.</p>
+        <p><b>Base map</b>: Natural Earth 1:50m land (public domain), via the world-atlas package, with modern coastlines.</p>
+        <p><b>What's missing</b>: much of Central and South India, the Philippines, Siberia, Tibet's internal history, and the voices of women, peasants and enslaved people, who appear rarely in the surviving sources. What would you add?</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">The Curiosity Lab · Experiment 001 · History. An exploration environment, not an answer. <a href="../index.html">Back to the Lab</a>.</div></footer>
+<div class="tip" id="tip"></div>
+
+<script>
+const D=/*DATA*/;
+const $=s=>document.querySelector(s), NS="http://www.w3.org/2000/svg";
+function el(t,a={},p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+const tip=$("#tip");function showTip(ev,h){tip.innerHTML=h;tip.style.opacity=1;tip.style.left=Math.min(ev.clientX+14,innerWidth-310)+"px";tip.style.top=(ev.clientY+14)+"px"}function hideTip(){tip.style.opacity=0}
+const M=D.map, CC={pol:"var(--c-pol)",war:"var(--c-war)",trade:"var(--c-trade)",know:"var(--c-know)",rel:"var(--c-rel)",pop:"var(--c-pop)"};
+const ST={doc:["doc","Documented"],int:["int","Interpretation"],dis:["dis","Disputed"],unc:["unc","Uncertain"]};
+const px=lon=>(lon-M.lon0)*M.W/(M.lon1-M.lon0), py=lat=>(M.lat1-lat)*M.W/((M.lon1-M.lon0)*M.k);
+const EV=D.events, byId=Object.fromEntries(EV.map(e=>[e.id,e]));
+const srcKeys=Object.keys(D.sources), srcNum=Object.fromEntries(srcKeys.map((k,i)=>[k,i+1]));
+// spread events sharing a location
+const groups={};EV.forEach(e=>{const k=e.lon.toFixed(1)+","+e.lat.toFixed(1);(groups[k]=groups[k]||[]).push(e)});
+Object.values(groups).forEach(g=>g.forEach((e,i)=>{const a=i*2.4,r=i?7+i*2.2:0;e.x=px(e.lon)+r*Math.cos(a);e.yy=py(e.lat)+r*Math.sin(a)}));
+const yearStr=e=>e.y2?`${e.y}–${e.y2}`:`${e.y}`;
+
+/* ---------- map ---------- */
+const svg=$("#map");svg.setAttribute("viewBox",`0 0 ${M.W} ${M.H}`);
+el("path",{d:M.d,class:"land"},svg);
+const gRoutes=el("g",{},svg), gPow=el("g",{},svg), gArcs=el("g",{},svg), gEv=el("g",{},svg);
+D.routes.forEach(r=>{const d="M"+r.pts.map(p=>px(p[0]).toFixed(1)+","+py(p[1]).toFixed(1)).join("L");
+  const p=el("path",{d,fill:"none",stroke:r.k==="sea"?"#2f6f8f":"#8a6d3b","stroke-width":2.2,"stroke-dasharray":r.k==="sea"?"2 5":"7 5","stroke-linecap":"round",opacity:.75},gRoutes);
+  p.addEventListener("mousemove",e=>showTip(e,r.n));p.addEventListener("mouseleave",hideTip)});
+let cats=new Set(Object.keys(D.cats)), year=1200, sel=null, showAll=false;
+const chips=$("#chips");Object.entries(D.cats).forEach(([k,l])=>{const b=document.createElement("button");b.className="chip";b.style.color=CC[k];b.textContent=l;b.onclick=()=>{cats.has(k)?cats.delete(k):cats.add(k);b.classList.toggle("off");draw()};chips.appendChild(b)});
+function drawPowers(g,set,small){g.innerHTML="";D.powers[set].forEach(([n,lon,lat])=>{
+  el("circle",{cx:px(lon),cy:py(lat),r:small?18:26,fill:"rgba(126,58,107,.07)",stroke:"rgba(126,58,107,.25)","stroke-dasharray":"3 3"},g);
+  const t=el("text",{x:px(lon),y:py(lat)+4,"text-anchor":"middle","font-size":small?19:17,"font-family":"var(--serif)","font-style":"italic",fill:"#5b4a55",stroke:"var(--land)","stroke-width":3,"paint-order":"stroke"},g);t.textContent=n})}
+function draw(){
+    gRoutes.style.display=$("#showRoutes").checked&&year>=1234||$("#showRoutes").checked&&showAll?"":"none";
+  gPow.style.display=$("#showPowers").checked?"":"none";const ps=year<1240?1200:year<1280?1250:1300;drawPowers(gPow,ps);$("#yearBig").innerHTML=year+`<div style="font:600 .7rem var(--mono);letter-spacing:.08em;margin-top:6px">CENTRES OF POWER SHOWN: C. ${ps}</div>`;
+  gEv.innerHTML="";
+  EV.filter(e=>cats.has(e.c)&&(showAll||e.y<=year)).sort((a,b)=>a.y-b.y).forEach(e=>{
+    const age=showAll?0:year-(e.y2||e.y), recent=!showAll&&age<=2&&year>=e.y;
+    const g=el("g",{style:"cursor:pointer",tabindex:0,role:"button","aria-label":e.t},gEv);
+    const op=showAll?1:Math.max(.35,1-age/60);
+    if(recent)el("circle",{cx:e.x,cy:e.yy,r:16,fill:CC[e.c],opacity:.18},g);
+    if(e.s==="dis")el("circle",{cx:e.x,cy:e.yy,r:10,fill:"none",stroke:CC[e.c],"stroke-width":1.6,"stroke-dasharray":"2 2",opacity:op},g);
+    const hollow=e.s==="unc"||e.s==="int";
+    el("circle",{cx:e.x,cy:e.yy,r:sel===e.id?8.5:6.2,fill:hollow?"var(--land)":CC[e.c],stroke:hollow?CC[e.c]:(sel===e.id?"#000":"#fff"),"stroke-width":hollow?2.4:1.4,opacity:op},g);
+    g.addEventListener("mousemove",ev=>showTip(ev,`<b>${yearStr(e)}</b> · ${e.t}`));g.addEventListener("mouseleave",hideTip);
+    g.addEventListener("click",()=>select(e.id));g.addEventListener("keydown",k=>{if(k.key==="Enter")select(e.id)});
+  });
+  drawArcs();
+}
+function drawArcs(){gArcs.innerHTML="";if(!sel)return;const e=byId[sel];
+  D.links.filter(l=>l.a===sel||l.b===sel).forEach(l=>{const a=byId[l.a],b=byId[l.b];const mx=(a.x+b.x)/2,my=(a.yy+b.yy)/2-Math.hypot(b.x-a.x,b.yy-a.yy)*.25;
+    el("path",{d:`M${a.x},${a.yy}Q${mx},${my} ${b.x},${b.yy}`,fill:"none",stroke:"#1c1b19","stroke-width":1.6,"stroke-dasharray":"4 3",opacity:.65},gArcs)})}
+function select(id){sel=id;const e=byId[id];
+  if(!showAll&&e.y>year){year=e.y;$("#year").value=year}
+  const ins=D.links.filter(l=>l.b===id), outs=D.links.filter(l=>l.a===id);
+  const btn=(l,other,dir)=>`<button class="conn" data-id="${other.id}"><b>${dir} ${yearStr(other)} · ${other.t}</b><small><span class="tag int">Interpretation</span>${l.why}</small></button>`;
+  $("#panel").innerHTML=`<div class="meta">${yearStr(e)} · ${e.pl}${e.approx?" (approx.)":""}</div>
+   <h3>${e.t}</h3>
+   <div><span class="tag ${ST[e.s][0]}">${ST[e.s][1]}</span><span class="pill" style="color:${CC[e.c]}">${D.cats[e.c]}</span></div>
+   <p style="margin-top:12px">${e.tx}</p>${e.note?`<p class="note">⚠ ${e.note}</p>`:""}
+   ${ins.length?`<div class="meta" style="margin-top:14px">MAY HAVE BEEN SHAPED BY</div>`+ins.map(l=>btn(l,byId[l.a],"←")).join(""):""}
+   ${outs.length?`<div class="meta" style="margin-top:14px">MAY HAVE SHAPED</div>`+outs.map(l=>btn(l,byId[l.b],"→")).join(""):""}
+   <div class="meta" style="margin-top:14px">SOURCES</div><ul class="srcs">${e.src.map(s=>`<li>[${srcNum[s]}] ${D.sources[s]}</li>`).join("")}</ul>`;
+  $("#panel").querySelectorAll(".conn").forEach(b=>b.onclick=()=>select(b.dataset.id));
+  draw();highlightNet(id);
+}
+$("#year").addEventListener("input",()=>{year=+$("#year").value;draw()});
+["showRoutes","showPowers"].forEach(i=>$("#"+i).addEventListener("change",draw));
+$("#showAll").addEventListener("change",()=>{showAll=$("#showAll").checked;draw()});
+let timer=null;$("#play").onclick=()=>{if(timer){clearInterval(timer);timer=null;$("#play").textContent="▶ Play";return}
+  if(year>=1300)year=1200;$("#play").textContent="❚❚ Pause";timer=setInterval(()=>{year++;$("#year").value=year;draw();
+  const now=EV.filter(e=>e.y===year&&cats.has(e.c));if(now.length){sel=now[0].id;select(now[0].id)}
+  if(year>=1300){clearInterval(timer);timer=null;$("#play").textContent="▶ Play"}},260)};
+$("#panel").innerHTML=`<div class="meta">HOW TO USE</div><h3>Pick an event</h3><p>Click any marker on the map, or press <b>Play</b> to travel from 1200 to 1300. Each event shows its sources, and the other events it may have shaped or been shaped by.</p><p class="note">Start here: <a href="#" data-id="otrar" class="go">the Otrar incident, 1218</a>, where a dispute over trade led to one of history's most destructive wars.</p>`;
+$("#panel").querySelector(".go").onclick=ev=>{ev.preventDefault();select("otrar")};
+draw();
+
+/* ---------- hero ---------- */
+(function(){const h=$("#heroMap");h.setAttribute("viewBox",`0 0 ${M.W} ${M.H}`);el("path",{d:M.d,fill:"#e7e0cf",stroke:"#c9bfa8","stroke-width":.7},h);
+  D.links.forEach(l=>{const a=byId[l.a],b=byId[l.b];const mx=(a.x+b.x)/2,my=(a.yy+b.yy)/2-Math.hypot(b.x-a.x,b.yy-a.yy)*.25;el("path",{d:`M${a.x},${a.yy}Q${mx},${my} ${b.x},${b.yy}`,fill:"none",stroke:CC[a.c],"stroke-width":1.1,opacity:.55},h)});
+  EV.forEach(e=>el("circle",{cx:e.x,cy:e.yy,r:3.5,fill:CC[e.c]},h))})();
+
+/* ---------- network ---------- */
+const lanes=Object.keys(D.cats);const NW=1000,NH=470,nl=185,nr=20,nt=20,nb=34;
+const nx=y=>nl+(y-1200)/100*(NW-nl-nr), laneH=(NH-nt-nb)/lanes.length;
+const net=$("#net");net.setAttribute("viewBox",`0 0 ${NW} ${NH}`);
+lanes.forEach((k,i)=>{const y0=nt+i*laneH;el("rect",{x:nl,y:y0,width:NW-nl-nr,height:laneH,fill:i%2?"transparent":"rgba(0,0,0,.025)"},net);const t=el("text",{x:nl-10,y:y0+laneH/2+4,"text-anchor":"end","font-size":12.5,fill:CC[k],"font-weight":600},net);t.textContent=D.cats[k]});
+for(let y=1200;y<=1300;y+=10){el("line",{x1:nx(y),x2:nx(y),y1:nt,y2:NH-nb,stroke:"var(--rule)","stroke-dasharray":"2 3"},net);const t=el("text",{x:nx(y),y:NH-nb+18,"text-anchor":"middle","font-size":11,fill:"var(--ink3)"},net);t.textContent=y}
+const pos={};lanes.forEach((k,i)=>{const evs=EV.filter(e=>e.c===k).sort((a,b)=>a.y-b.y);const slots=[];evs.forEach(e=>{let s=0;while(slots[s]!=null&&nx(e.y)-slots[s]<26)s++;slots[s]=nx(e.y);const n=4;pos[e.id]={x:nx(e.y),y:nt+i*laneH+laneH*(.22+.56*((s%n)/(n-1)))}})});
+const gL=el("g",{},net),gN=el("g",{},net);
+const linkEls=D.links.map(l=>{const a=pos[l.a],b=pos[l.b];const p=el("path",{d:`M${a.x},${a.y}C${(a.x+b.x)/2},${a.y} ${(a.x+b.x)/2},${b.y} ${b.x},${b.y}`,fill:"none",stroke:"#8b8577","stroke-width":1.1,opacity:.45},gL);return{l,p}});
+const nodeEls={};EV.forEach(e=>{const p=pos[e.id];const g=el("g",{style:"cursor:pointer"},gN);
+  const hollow=e.s==="unc"||e.s==="int";if(e.s==="dis")el("circle",{cx:p.x,cy:p.y,r:9.5,fill:"none",stroke:CC[e.c],"stroke-dasharray":"2 2"},g);
+  const c=el("circle",{cx:p.x,cy:p.y,r:6.5,fill:hollow?"var(--card)":CC[e.c],stroke:hollow?CC[e.c]:"#fff","stroke-width":hollow?2.2:1.2},g);nodeEls[e.id]=g;
+  g.addEventListener("mouseenter",ev=>{highlightNet(e.id);showTip(ev,`<b>${yearStr(e)}</b> · ${e.t}<br><span style="opacity:.75">${ST[e.s][1]} · click to open on the map</span>`)});
+  g.addEventListener("mousemove",ev=>showTip(ev,tip.innerHTML));g.addEventListener("mouseleave",()=>{hideTip();highlightNet(sel)});
+  g.addEventListener("click",()=>{select(e.id);document.getElementById("travel").scrollIntoView({behavior:"smooth"})})});
+function highlightNet(id){const nb=new Set([id]);linkEls.forEach(({l,p})=>{const on=id&&(l.a===id||l.b===id);if(on){nb.add(l.a);nb.add(l.b)}p.setAttribute("stroke",on?"#1c1b19":"#8b8577");p.setAttribute("stroke-width",on?2.2:1.1);p.setAttribute("opacity",id?(on?.9:.12):.45)});
+  Object.entries(nodeEls).forEach(([k,g])=>g.setAttribute("opacity",!id||nb.has(k)?1:.25))}
+(function(){let cross=0;D.links.forEach(l=>{if(byId[l.a].c!==byId[l.b].c)cross++});
+  const deg={};D.links.forEach(l=>{deg[l.a]=(deg[l.a]||0)+1;deg[l.b]=(deg[l.b]||0)+1});const top=Object.entries(deg).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>`${byId[k].t} (${v})`);
+  $("#netStats").innerHTML=`${D.links.length} proposed connections between ${EV.length} events. <b>${cross}</b> of them (${Math.round(cross/D.links.length*100)}%) cross from one theme to another. Most connected: ${top.join("; ")}. Does "most connected" mean "most important", or only that it's best documented?`})();
+
+/* ---------- compare ---------- */
+function mini(svgEl,set){svgEl.setAttribute("viewBox",`0 0 ${M.W} ${M.H}`);svgEl.innerHTML="";el("rect",{width:M.W,height:M.H,fill:"var(--sea)"},svgEl);el("path",{d:M.d,class:"land"},svgEl);const g=el("g",{},svgEl);drawPowers(g,set,true)}
+mini($("#m1200"),1200);mini($("#m1300"),1300);
+$("#n1200").innerHTML=`${D.powers[1200].length} major centres of power. China is divided between the Jin and the Southern Song. The Mongols are rival tribes, not yet a state.`;
+$("#n1300").innerHTML=`Four Mongol-ruled realms (Yuan, Ilkhanate, Golden Horde, Chagatai) now cover much of the continent, but they are rivals, not one empire. New powers have appeared at the edges: the Mamluks, Delhi, Sukhothai and Majapahit.`;
+(function(){const c=$("#census"),W=520,H=280,l=60,b=50,t=16;const max=130e6;const sy=v=>H-b-(v/max)*(H-b-t);
+  [0,25e6,50e6,75e6,100e6,125e6].forEach(v=>{el("line",{x1:l,x2:W-10,y1:sy(v),y2:sy(v),stroke:"var(--rule)","stroke-dasharray":"2 3"},c);const tx=el("text",{x:l-8,y:sy(v)+4,"text-anchor":"end","font-size":11,fill:"var(--ink3)"},c);tx.textContent=v/1e6+"M"});
+  D.census.forEach((d,i)=>{const x0=l+30+i*215;
+    el("rect",{x:x0,y:sy(d.pop),width:70,height:sy(0)-sy(d.pop),fill:"var(--c-pop)"},c);
+    el("rect",{x:x0+78,y:sy(d.est),width:70,height:sy(0)-sy(d.est),fill:"none",stroke:"var(--c-pop)","stroke-width":2,"stroke-dasharray":"4 3"},c);
+    const a=el("text",{x:x0+35,y:sy(d.pop)-6,"text-anchor":"middle","font-size":12,"font-weight":700},c);a.textContent=(d.pop/1e6).toFixed(1)+"M";
+    const e=el("text",{x:x0+113,y:sy(d.est)-6,"text-anchor":"middle","font-size":12,fill:"var(--ink3)"},c);e.textContent="~"+(d.est/1e6).toFixed(0)+"M";
+    const lb=el("text",{x:x0+74,y:H-b+18,"text-anchor":"middle","font-size":11.5,fill:"var(--ink2)"},c);lb.textContent=d.label;
+  });
+  const k1=el("text",{x:l+30,y:H-8,"font-size":11,fill:"var(--ink3)"},c);k1.textContent="■ registered in census   ▭ one modern estimate";
+  $("#popSrc").textContent=D.sources.POP})();
+
+/* ---------- argument builder ---------- */
+const EVID=[["yam","Relay stations and paiza passes let licensed travellers cross the empire."],["rubruck","A Flemish friar debates Buddhists and Muslims in Karakorum."],["xiangyang","Engineers from Iran build siege engines in China."],["maragheh","An observatory in Iran draws astronomers from as far as China."],["paper","A single paper currency is used across North China."],["quanzhou","Quanzhou thrives as a port linking China, India and the Gulf."],["sauma","A monk from near Beijing reaches Paris and Rome."],["angkor","A Yuan envoy records Chinese traders living at Angkor."],["otrar","A trade caravan is massacred, and a war of conquest follows."],["khwarazm","The great trading cities of Central Asia are sacked and their craftsmen deported."],["baghdad","Baghdad, a centre of learning and commerce, is sacked."],["berke","Mongol khanates go to war with each other, cutting routes through the Caucasus."],["kublai","The empire splits into four rival realms after 1260."],["census","China's registered population falls by about 17 million."],["rumi","Scholars and their families flee as refugees."],["mamluk","Steppe captives are sold as soldiers to Egypt."],["polo","A Venetian claims to have served Kublai (disputed)."],["java","A Yuan fleet sails to Java, and a new maritime power emerges."]];
+let placed={};try{placed=JSON.parse(localStorage.getItem("cl-hist-arg")||"{}")}catch(e){}
+function renderArg(){const box=$("#evidence");box.innerHTML="";["F","D","B"].forEach(k=>$("#col"+k).innerHTML="");
+  EVID.forEach(([id,txt])=>{const e=byId[id];if(placed[id]){const d=document.createElement("div");d.className="placed";d.innerHTML=`${txt} <a href="#" data-u="${id}" style="font-size:.75rem">undo</a>`;$("#col"+placed[id]).appendChild(d);return}
+    const c=document.createElement("div");c.className="evcard";c.innerHTML=`<div class="meta">${yearStr(e)} · <span class="tag ${ST[e.s][0]}">${ST[e.s][1]}</span> <a href="#travel" data-open="${id}">see on map</a></div><div>${txt}</div><div class="btns"><button data-p="F">Made it easier</button><button data-p="D">Disrupted it</button><button data-p="B">Both / unclear</button></div>`;
+    c.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{placed[id]=b.dataset.p;save();renderArg()});box.appendChild(c)});
+  document.querySelectorAll("[data-u]").forEach(a=>a.onclick=ev=>{ev.preventDefault();delete placed[a.dataset.u];save();renderArg()});
+  document.querySelectorAll("[data-open]").forEach(a=>a.onclick=()=>select(a.dataset.open));
+  if(!box.children.length)box.innerHTML=`<div class="card"><b>All evidence sorted.</b> Look at your three columns. Is your thesis about <i>exchange in general</i>, or about particular regions, groups or decades?</div>`}
+function save(){try{localStorage.setItem("cl-hist-arg",JSON.stringify(placed))}catch(e){}}
+renderArg();$("#resetArg").onclick=()=>{placed={};save();renderArg()};
+try{$("#thesis").value=localStorage.getItem("cl-hist-thesis")||""}catch(e){}$("#thesis").addEventListener("input",()=>{try{localStorage.setItem("cl-hist-thesis",$("#thesis").value)}catch(e){}});
+
+/* ---------- interpretations ---------- */
+const INT=[
+ {q:"Pax Mongolica or catastrophe?",a:["A 'Mongol peace'","Once the conquests were over, a single (then four allied) ruling family protected merchants, moved experts across Asia and encouraged exchange of goods, ideas and technologies. Thomas Allsen and Janet Abu-Lughod stress these connections.","ALL, ABU"],b:["A century of destruction","Exchange happened <i>despite</i>, or at the cost of, massive destruction: sacked cities, deportations, and an empire split by civil war after 1260. The 'peace' was short, uneven and violent. Peter Jackson's work highlights the human cost in the Islamic world.","JAC, MOR"],ev:["otrar","yam","baghdad","maragheh","berke"]},
+ {q:"Why did the Mongols leave Hungary in 1242?",a:["Politics","The news of Ögödei's death meant Batu needed to be present for the succession. This is the traditional explanation, found in later sources.","MOR"],b:["Environment and logistics","Tree-ring and documentary evidence point to a cold, wet spring that turned the plain to marsh and reduced pasture and fodder for horses (Büntgen &amp; Di Cosmo 2016). Others stress fortified towns and supply problems.","BUN"],ev:["withdraw","west"]},
+ {q:"Did Marco Polo actually reach China?",a:["Probably not, or not as claimed","Frances Wood pointed to striking omissions (tea, foot-binding, the Great Wall) and to the absence of Polo from Chinese records.","WOOD"],b:["Yes","Hans Ulrich Vogel showed that Polo's details of paper money, salt production and tax revenues match Chinese sources too closely to have been second-hand.","VOG"],ev:["polo"]},
+ {q:"Did a 'divine wind' save Japan?",a:["The storms decided it","A typhoon destroyed much of the 1281 fleet, and many accounts credit storms for 1274 too. The kamikaze became a powerful national legend.","ROS"],b:["Japanese fighters decided it","Thomas Conlan argues, using an eyewitness warrior's scroll, that Japanese resistance and fortifications did most of the work. The storm story was amplified later, partly by temples seeking rewards.","CON"],ev:["japan"]},
+ {q:"Did the Mongols destroy Pagan?",a:["Yes, the conquest caused the fall","Older Burmese and colonial-era histories describe Pagan being sacked by Mongol armies in 1287.","CHME"],b:["The 'fall' is partly a myth","Michael Aung-Thwin argues the kingdom fragmented from within, and that there's little evidence the Mongols ever took the capital.","AUN"],ev:["pagan"]},
+ {q:"How many people really disappeared in China?",a:["A real catastrophe","The fall in registered population reflects real deaths from decades of war, famine and flight, especially in the north.","HO"],b:["Mostly a counting problem","A new conquest regime registered fewer households: people hid, fled or weren't counted. The 1351 figure of 87.6 million suggests the 1290 count missed many.","POP"],ev:["census"]},
+ {q:"Was the Ram Khamhaeng inscription written in 1292?",a:["Yes: a founding document of Thai history","The traditional view, supported by physical tests in 1990 suggesting an age similar to other Sukhothai stones.","VIC"],b:["It was composed much later","Michael Vickery and others argued its language and content point to a far later composition. That would change how we see Sukhothai's place in this century.","VIC"],ev:["ramkhamhaeng"]},
+];
+$("#interpBox").innerHTML=INT.map(i=>`<div class="interp"><div class="head"><b style="font-family:var(--serif);font-size:1.15rem">${i.q}</b> <span class="tag dis">Disputed</span> <span class="note">Related: ${i.ev.map(id=>`<a href="#travel" data-open="${id}">${byId[id].t}</a>`).join(" · ")}</span></div>
+ <div><h4>${i.a[0]}</h4><p>${i.a[1]}</p><p class="note">See: ${i.a[2].split(", ").map(k=>`[${srcNum[k]}]`).join(" ")}</p></div>
+ <div><h4>${i.b[0]}</h4><p>${i.b[1]}</p><p class="note">See: ${i.b[2].split(", ").map(k=>`[${srcNum[k]}]`).join(" ")}</p></div></div>`).join("");
+document.querySelectorAll("#interpBox [data-open]").forEach(a=>a.onclick=()=>select(a.dataset.open));
+
+/* ---------- sources & prompt ---------- */
+$("#srcList").innerHTML=srcKeys.map(k=>`<li>${D.sources[k]}</li>`).join("");
+$("#copyPrompt").onclick=()=>navigator.clipboard.writeText($("#promptText").innerText).then(()=>{$("#copyPrompt").textContent="Copied ✓";setTimeout(()=>$("#copyPrompt").textContent="Copy prompt",1600)});
+</script>
+</body>
+</html>
